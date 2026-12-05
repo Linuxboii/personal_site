@@ -89,7 +89,11 @@ const frag = /* glsl */ `
       col += vec3(1.0, 0.7, 0.35) * sconce * 0.9;
     }
     col *= light;
-    float f = 1.0 - exp(-pow(vDepth * 0.045, 1.6));
+    // film grade: pull saturation down, crush the shadows a touch
+    float lum = dot(col, vec3(0.299, 0.587, 0.114));
+    col = mix(vec3(lum), col, 0.62) * 0.82;
+    col = col / (col + vec3(0.65)) * 1.55;
+    float f = 1.0 - exp(-pow(vDepth * 0.05, 1.6));
     gl_FragColor = vec4(mix(col, uFog, f), 1.0);
   }
 `;
@@ -116,7 +120,7 @@ function surface(kind, uniforms) {
 export default function Hallway({ progress, className = '' }) {
   const ref = useGL((renderer) => {
     const scene = new Scene();
-    const fog = new Color('#1a0d08');
+    const fog = new Color('#0e0907');
     scene.background = fog;
     const camera = new PerspectiveCamera(70, 1, 0.05, 200);
     const uniforms = { uTime: { value: 0 }, uFog: { value: fog } };

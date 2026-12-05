@@ -13,21 +13,22 @@ import './inception.css';
    The whole portfolio told as one long fall through dream levels. Every fact
    from the minimalist pages is here; only the telling changes:
 
-     Reality   → home hero, facts               (3D city that folds over you)
-     Briefing  → shipping now, services, CTA    (an explosion, frozen)
-     Level 1   → about, education               (rain, infinite mirrors, a train)
-     Level 2   → skills                         (zero gravity hotel)
-     Corridor  → every project                  (3D hallway rolling a full turn)
-     Level 3   → highlights, training           (snow fortress, a vault)
-     Limbo     → contact                        (crumbling coast, endless stairs)
-     Kick      → footer, and the way back up    (the van, the flood, the top) */
+     Reality   → home hero, facts                    (3D city that folds over you)
+     Briefing  → shipping now, services, the rules   (an explosion, frozen)
+     Dive      → sedation, the time-dilation maths   (a maze drawing itself)
+     Level 1   → about, education                    (rain, infinite mirrors, departures board)
+     Level 2   → skills as the crew, the kit         (tilting hotel)
+     Corridor  → every project                       (3D hallway rolling a full turn)
+     Level 3   → highlights, training                (snow fortress, a steel vault)
+     Limbo     → contact                             (crumbling shore, endless stairs)
+     Kick      → footer, and the way back up         (every level wakes on one beat) */
 
 const LEVELS = [
   { id: 'real', n: 'Reality', short: 'REALITY', label: 'Reality', factor: 1 },
-  { id: 'brief', n: 'Level 00', short: 'BRIEF', label: 'The briefing', factor: 1 },
+  { id: 'brief', n: 'Briefing', short: 'BRIEF', label: 'The briefing', factor: 1 },
   { id: 'l1', n: 'Level 01', short: 'LVL 1', label: 'The city', factor: 20, horn: true },
-  { id: 'l2', n: 'Level 02', short: 'LVL 2', label: 'The hotel', factor: 400, horn: true },
-  { id: 'hall', n: 'Level 02½', short: 'HALL', label: 'The corridor', factor: 400 },
+  { id: 'l2', n: 'Level 02', short: 'LVL 2', label: 'The hotel · crew', factor: 400, horn: true },
+  { id: 'hall', n: 'Level 02', short: 'HALL', label: 'The corridor', factor: 400 },
   { id: 'l3', n: 'Level 03', short: 'LVL 3', label: 'The fortress', factor: 8000, horn: true },
   { id: 'limbo', n: 'Level ∞', short: 'LIMBO', label: 'Limbo', factor: Infinity, horn: true },
   { id: 'kick', n: 'Surface', short: 'KICK', label: 'The kick', factor: 1 },
@@ -35,7 +36,7 @@ const LEVELS = [
 
 const ROUTE_TO_LEVEL = { '/about': 'l1', '/skills': 'l2', '/projects': 'hall', '/contact': 'limbo' };
 const FONTS =
-  'https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Gochi+Hand&family=Rethink+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap';
+  'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600&family=Courier+Prime:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap';
 
 export default function Inception() {
   const reduced = !!useReducedMotion();

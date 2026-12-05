@@ -161,10 +161,10 @@ export function Weather({ kind = 'rain' }) {
     const tick = () => {
       ctx.clearRect(0, 0, w, h);
       if (kind === 'rain') {
-        ctx.strokeStyle = 'rgba(200,220,240,.55)';
+        ctx.strokeStyle = 'rgba(190,205,220,.28)';
         ctx.lineCap = 'round';
         for (const p of ps) {
-          ctx.lineWidth = 1.4 * p.z;
+          ctx.lineWidth = 0.9 * p.z;
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
           ctx.lineTo(p.x - 4 * p.z, p.y + 22 * p.z);
@@ -176,15 +176,12 @@ export function Weather({ kind = 'rain' }) {
           if (p.y > h) { p.y = -30; p.x = Math.random() * (w + 60); }
         }
       } else {
-        ctx.fillStyle = '#fff';
-        ctx.strokeStyle = 'rgba(20,22,28,.55)';
-        ctx.lineWidth = 1.5;
         for (const p of ps) {
-          const r = 2.2 * p.z + 1;
+          const r = 0.6 + 1.9 * p.z * p.z;
+          ctx.fillStyle = `rgba(255,255,255,${(0.25 + 0.55 * p.z).toFixed(2)})`;
           ctx.beginPath();
           ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
           ctx.fill();
-          ctx.stroke();
           if (!reduced) {
             p.s += 0.02;
             p.y += 1.1 * p.z;

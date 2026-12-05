@@ -135,19 +135,17 @@ body {
   background: #14161c; transform: translateX(-50%) rotate(45deg); border-radius: 2px;
 }
 .fun-toggle-wrap:hover .fun-tip,
-.fun-toggle-wrap:focus-within .fun-tip { opacity: 1; transform: translate(-50%, 0) scale(1) rotate(-2deg); }
+.fun-toggle-wrap:focus-within .fun-tip { opacity: 1; transform: translate(-50%, 0) scale(1); }
 
 .fun-tip__word {
   display: flex; font-family: 'Bricolage Grotesque', system-ui, sans-serif;
   font-weight: 800; font-size: 15px; letter-spacing: .08em;
-  background: linear-gradient(90deg, #f4a83a, #ff5a8a, #c86ab4, #6b5bff, #2fb3a8, #b6f24a, #f4a83a);
-  background-size: 300% 100%;
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: fun-hue 2.4s linear infinite;
+  color: #e9e6df; letter-spacing: .22em;
+  
 }
 .fun-tip__word > span {
   display: inline-block;
-  animation: fun-bob 1.1s ease-in-out infinite;
+  
   animation-delay: calc(var(--i) * -0.12s);
 }
 .fun-tip__sub { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: #cfd6de; }

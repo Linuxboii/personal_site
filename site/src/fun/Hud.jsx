@@ -47,14 +47,14 @@ export function DreamClock({ level }) {
   return (
     <div className="inc-clock no-print" aria-hidden="true">
       <div className="inc-clock__row">
-        <span className="inc-clock__k">REAL</span>
+        <span className="inc-clock__k">Real</span>
         <span className="inc-clock__v">{fmtReal(t.real)}</span>
       </div>
       <div className="inc-clock__row">
-        <span className="inc-clock__k">DREAM</span>
+        <span className="inc-clock__k">Dream</span>
         <span className="inc-clock__v">{inf ? '∞' : fmtDream(t.dream)}</span>
       </div>
-      <div className="inc-clock__x">{inf ? 'time stopped meaning things' : `time ×${level.factor.toLocaleString()}`}</div>
+      <div className="inc-clock__x">{inf ? 'Time · unmeasured' : `Dilation ×${level.factor.toLocaleString()}`}</div>
     </div>
   );
 }
@@ -105,7 +105,7 @@ export default function Hud({ levels, active }) {
       <button type="button" className="inc-hud__id" onClick={() => go('real')} aria-label="Back to reality (top of page)">
         <span className="inc-hud__totem"><Totem id="hud" /></span>
         <span className="inc-hud__name">{profile.name}</span>
-        <span className="inc-hud__sticker">dreaming</span>
+        <span className="inc-hud__sticker"><i aria-hidden="true" />{active.n}</span>
       </button>
 
       <nav className="inc-dial" aria-label="Dream levels">

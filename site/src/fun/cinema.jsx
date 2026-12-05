@@ -205,14 +205,17 @@ export function Intro({ onDone }) {
       <div className="inc-intro__bar inc-intro__bar--b" />
       <div className="inc-intro__flash" />
       <div className="inc-intro__inner">
-        <p className="inc-intro__pre">You are about to go under</p>
+        <p className="inc-intro__pre">AvlokAI presents</p>
+        <p className="inc-intro__by">A portfolio by Sushanth Kasturi</p>
         <h1 className="inc-intro__title" aria-label={title}>
           {title.split('').map((c, i) => (
-            <span key={i} style={{ animationDelay: `${600 + i * 55}ms` }} aria-hidden="true">{c === ' ' ? ' ' : c}</span>
+            <span key={i} style={{ animationDelay: `${1400 + i * 45}ms` }} aria-hidden="true">{c === ' ' ? ' ' : c}</span>
           ))}
         </h1>
         <div className="inc-intro__totem"><TotemGL /></div>
-        <p className="inc-intro__sub">Sushanth Kasturi · Founder, AvlokAI · a portfolio in five levels</p>
+        <p className="inc-intro__sub">
+          <span>Reality</span><span>The city</span><span>The hotel</span><span>The fortress</span><span>Limbo</span>
+        </p>
         <div className="inc-intro__actions">
           <button type="button" className="inc-cbtn inc-cbtn--solid" onClick={() => enter(true)}>
             Go under <span className="inc-cbtn__k">with sound</span>
@@ -221,7 +224,7 @@ export function Intro({ onDone }) {
             Go under quietly
           </button>
         </div>
-        <p className="inc-intro__hint">esc to skip · scroll to descend</p>
+        <p className="inc-intro__hint">Esc to skip · best with headphones</p>
       </div>
     </div>
   );
@@ -252,7 +255,7 @@ export function LevelCard({ level, index, dir }) {
   if (!card) return null;
   return (
     <div className="inc-card" key={card.k} role="status">
-      <span className="inc-card__dir">{card.dir > 0 ? 'Descending' : 'Ascending'}</span>
+      <span className="inc-card__dir">{card.dir > 0 ? '▼ Descending' : '▲ Ascending'}</span>
       <span className="inc-card__n">{card.n}</span>
       <span className="inc-card__name">{card.label}</span>
       <span className="inc-card__x">
@@ -285,7 +288,7 @@ export function Flood() {
   return (
     <div className="inc-flood" aria-hidden="true">
       <svg viewBox="0 0 1200 60" preserveAspectRatio="none"><path d="M0 30 Q150 0 300 30 T600 30 T900 30 T1200 30 V60 H0Z" /></svg>
-      <span>wake up</span>
+      <span>Wake up</span>
     </div>
   );
 }

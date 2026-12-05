@@ -78,7 +78,7 @@ export default function Room({ p, i, tone, onClose }) {
             <ol className="inc-room__clues">
               {p.detail.map((d, n) => (
                 <li key={d}>
-                  <span className="inc-mono">Clue {pad(n + 1)}</span>
+                  <span className="inc-mono">Exhibit {pad(n + 1)}</span>
                   <p>{d}</p>
                 </li>
               ))}
@@ -99,7 +99,7 @@ export default function Room({ p, i, tone, onClose }) {
             ) : (
               <span className="inc-door__locked">Do not disturb</span>
             )}
-            <span className="inc-room__note">you were never here.</span>
+            <span className="inc-room__note">(you were never here.)</span>
           </div>
         </motion.div>
 

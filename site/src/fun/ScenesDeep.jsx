@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
+import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
 import { profile, skills, projects, achievements, training, navLinks } from '../data.js';
 import { useMode } from '../mode.js';
 import { Chars, Pop, Weather, useDream } from './fx.jsx';
-import { Skyline, Fortress, Waves, Van, VaultDoor, rng } from './art.jsx';
+import { Skyline, rng } from './art.jsx';
 import { Label, LevelTag, Hand, useT } from './ScenesTop.jsx';
 import Hallway from './gl/Hallway.jsx';
 import TotemGL from './gl/TotemGL.jsx';
@@ -32,49 +32,58 @@ function useMedia(q) {
   return m;
 }
 
+const pad = (n) => String(n).padStart(2, '0');
+
 /* ================================================================= HOTEL */
+/* Level 2 is where the crew works. Every skill on the site is a role on the
+   team, and every role is played by the same person. */
+const all = [...skills.aiAutomation.map((s) => ({ ...s, track: 'AI automation' })), ...skills.cybersecurity.map((s) => ({ ...s, track: 'Security' }))];
+const pick = (...names) => names.map((n) => all.find((s) => s.name === n)).filter(Boolean);
+
+const crew = [
+  {
+    role: 'The Point Man',
+    brief: 'Does the research, runs the logistics, and knows every detail of the job before anyone goes under.',
+    skills: pick('Agency Delivery'),
+  },
+  {
+    role: 'The Architect',
+    brief: 'Builds the levels. Designs mazes that still hold together once real people are walking through them.',
+    skills: pick('Workflow Automation', 'Integrations & APIs'),
+  },
+  {
+    role: 'The Forger',
+    brief: "Takes on someone else's role convincingly enough to be trusted with it.",
+    skills: pick('AI Agents'),
+  },
+  {
+    role: 'The Chemist',
+    brief: 'Mixes the compound that keeps the dream stable, even three levels down.',
+    skills: pick('LLM Engineering', 'RAG Systems'),
+  },
+  {
+    role: 'The Extractor',
+    brief: 'Gets inside a system, finds what matters, and gets out clean, with the evidence.',
+    skills: pick('Ethical Hacking & VAPT', 'Digital Forensics', 'Scripting'),
+  },
+  {
+    role: 'The Projections',
+    brief: 'The subconscious defends itself. Infrastructure should too.',
+    skills: pick('SOC Operations', 'Network Security', 'Linux'),
+  },
+];
+
 const skillMeta = [
   { label: 'Primary', value: 'AI automation' },
   { label: 'Foundation', value: 'Cybersecurity' },
   { label: 'Tools', value: `${skills.tools.length} in rotation` },
 ];
-const BOTTLES = ['amber', 'teal', 'red', 'sky', 'plum', 'lime'];
-
-/* Things that came loose when gravity switched off. */
-function Floaters() {
-  const items = useMemo(() => {
-    const r = rng(12);
-    const kinds = ['paper', 'paper', 'pen', 'glass', 'key', 'paper', 'book', 'pen', 'paper', 'glass', 'key', 'book'];
-    return kinds.map((k, i) => ({ k, x: 4 + r() * 92, y: 4 + r() * 92, s: 0.7 + r() * 0.8, d: -r() * 20, i }));
-  }, []);
-  const art = {
-    paper: <path d="M4 2 H36 L44 10 V58 H4 Z M36 2 V10 H44 M10 20 H36 M10 28 H38 M10 36 H32 M10 44 H36" />,
-    pen: <path d="M4 52 L44 12 L50 18 L10 58 Z M4 52 L2 60 L10 58 M40 16 L46 22" />,
-    glass: <path d="M10 8 H40 L36 56 H14 Z M12 30 H38" />,
-    key: <path d="M14 30 m-10 0 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 M24 30 H58 M48 30 V38 M54 30 V36" />,
-    book: <path d="M4 10 H44 V54 H4 Z M10 10 V54 M16 20 H38 M16 26 H34" />,
-  };
-  return (
-    <div className="inc-floaters" aria-hidden="true">
-      {items.map((it) => (
-        <svg
-          key={it.i}
-          className={`inc-floater inc-floater--${it.i % 4}`}
-          viewBox="0 0 62 62"
-          style={{ left: `${it.x}%`, top: `${it.y}%`, '--s': it.s, animationDelay: `${it.d}s` }}
-        >
-          {art[it.k]}
-        </svg>
-      ))}
-    </div>
-  );
-}
 
 export function Hotel() {
   const ref = useRef(null);
   const { reduced } = useDream();
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  const tilt = useT(reduced, p, [0, 0.5, 1], [-4, 4, -2], 0);
+  const tilt = useT(reduced, p, [0, 0.5, 1], [-1.6, 1.6, -0.8], 0);
   const wall = useT(reduced, p, [0, 1], [0, -160], 0);
   const grav = useT(reduced, p, [0, 1], [-30, 30], 0);
 
@@ -82,19 +91,18 @@ export function Hotel() {
     <section id="inc-l2" ref={ref} className="inc-scene inc-l2" aria-label="Level 2, the hotel — skills">
       <motion.div className="inc-l2__wall" style={{ y: wall }} aria-hidden="true" />
       <div className="inc-l2__glow" aria-hidden="true" />
-      <Floaters />
       <div className="inc-gravity" aria-hidden="true">
         <motion.span className="inc-gravity__needle" style={{ rotate: grav }} />
         <span className="inc-gravity__k">Gravity</span>
         <span className="inc-gravity__v">{reduced ? '0°' : <Live value={p} format={(v) => `${Math.round(-30 + v * 60)}°`} />}</span>
       </div>
       <motion.div className="inc-wrap" style={{ rotate: tilt }}>
-        <LevelTag n="02" name="The hotel" factor="400" />
+        <LevelTag slug="Int. Hotel — night" n="02" name="The hotel" factor="400" />
         <Label>Skills</Label>
-        <Chars text="What I build with." className="inc-h2" />
+        <Chars text="The crew." className="inc-h2" />
         <p className="inc-lede">
-          Two practices, one operator. AI automation pays the bills today; cybersecurity is how I learned to think about
-          systems.
+          Every job needs a team. This one has six roles and one name on the call sheet. AI automation pays the bills
+          today; cybersecurity is how I learned to think about systems.
         </p>
         <dl className="inc-plaques">
           {skillMeta.map((m) => (
@@ -104,56 +112,46 @@ export function Hotel() {
             </div>
           ))}
         </dl>
-        <Hand>gravity up here is a suggestion. everything floats a little.</Hand>
+
+        <ol className="inc-crew">
+          {crew.map((c, i) => (
+            <Pop as="li" key={c.role} className="inc-role" delay={(i % 3) * 100}>
+              <div className="inc-role__head">
+                <span className="inc-role__n">{pad(i + 1)}</span>
+                <span className="inc-role__cast">Played by {profile.name.split(' ')[0]}</span>
+              </div>
+              <h3 className="inc-role__title">{c.role}</h3>
+              <p className="inc-role__brief">{c.brief}</p>
+              <ul className="inc-role__skills">
+                {c.skills.map((s) => (
+                  <li key={s.name}>
+                    <span className="inc-role__skill">
+                      {s.name}
+                      <em>{s.track}</em>
+                    </span>
+                    <span className="inc-role__detail">{s.detail}</span>
+                  </li>
+                ))}
+              </ul>
+            </Pop>
+          ))}
+        </ol>
+        <p className="inc-callsheet">
+          <span>All roles</span>
+          <span className="inc-callsheet__dots" aria-hidden="true" />
+          <span>{profile.name}</span>
+        </p>
 
         <div className="inc-group">
           <div className="inc-group__head">
-            <h3 className="inc-h3">AI Automation</h3>
-            <span className="inc-mono">Primary · room keys</span>
+            <h3 className="inc-h3">The kit</h3>
+            <span className="inc-mono">Tools &amp; stack · {skills.tools.length} in rotation</span>
           </div>
-          <div className="inc-keys">
-            {skills.aiAutomation.map((s, i) => (
-              <Pop key={s.name} className="inc-key" delay={(i % 3) * 90} style={{ '--bob': `${(i % 4) * -1.3}s` }}>
-                <span className="inc-key__fob" aria-hidden="true">
-                  <span className="inc-key__hole" />
-                  <span className="inc-key__num">2{String(i + 1).padStart(2, '0')}</span>
-                </span>
-                <span className="inc-key__body">
-                  <span className="inc-key__name">{s.name}</span>
-                  <span className="inc-key__detail">{s.detail}</span>
-                </span>
-              </Pop>
-            ))}
-          </div>
-        </div>
-
-        <div className="inc-group">
-          <div className="inc-group__head">
-            <h3 className="inc-h3">Cybersecurity</h3>
-            <span className="inc-mono">Foundation · safe deposit</span>
-          </div>
-          <div className="inc-boxes">
-            {skills.cybersecurity.map((s, i) => (
-              <Pop key={s.name} className="inc-box" delay={(i % 3) * 90} style={{ '--bob': `${(i % 3) * -1.7}s` }}>
-                <span className="inc-box__num" aria-hidden="true">Box {String(i + 1).padStart(2, '0')}</span>
-                <span className="inc-box__keyhole" aria-hidden="true" />
-                <span className="inc-box__name">{s.name}</span>
-                <span className="inc-box__detail">{s.detail}</span>
-              </Pop>
-            ))}
-          </div>
-        </div>
-
-        <div className="inc-group">
-          <div className="inc-group__head">
-            <h3 className="inc-h3">Tools &amp; Stack</h3>
-            <span className="inc-mono">the chemist's shelf · {skills.tools.length} in rotation</span>
-          </div>
-          <ul className="inc-shelf">
+          <ul className="inc-kit">
             {skills.tools.map((t, i) => (
-              <li key={t} className={`inc-bottle inc-bottle--${BOTTLES[i % BOTTLES.length]}`} style={{ '--i': i }}>
-                <span className="inc-bottle__glass" aria-hidden="true"><span className="inc-bottle__liquid" /></span>
-                <span className="inc-bottle__label">{t}</span>
+              <li key={t} style={{ '--i': i }}>
+                <span className="inc-kit__n" aria-hidden="true">{pad(i + 1)}</span>
+                {t}
               </li>
             ))}
           </ul>
@@ -166,7 +164,7 @@ export function Hotel() {
 /* ============================================================== CORRIDOR */
 const projMeta = [
   { label: 'Projects', value: `${projects.length} listed` },
-  { label: 'Products', value: 'OncoLens · Mula Map · Consensus Engine · Gatecheck · Speak · Mantrana · Baaki · Lekha Khata' },
+  { label: 'Products', value: projects.filter((p) => p.role === 'Product').map((p) => p.title).join(' · ') },
   { label: 'Focus', value: 'AI automation · Security' },
 ];
 
@@ -177,17 +175,15 @@ function tone(p) {
   return 'red';
 }
 
-/* The whole door is the handle: a stretched button on the title opens the
-   room behind it. The link at the foot still goes straight to the product. */
+/* A hotel room door. The whole door is the handle: a stretched button on the
+   title opens the room behind it. The card lock shows green when the project
+   is live and red when it is "do not disturb". */
 function Door({ p, i }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-    <article className={`inc-door inc-door--${tone(p)} inc-door--knock`} style={{ '--bob': `${(i % 5) * -1.1}s`, '--sway': `${((i % 3) - 1) * 1.4}deg` }}>
-      <div className="inc-door__plaque" aria-hidden="true">
-        <span>Room</span>
-        <b>{String(201 + i)}</b>
-      </div>
+    <article className={`inc-door inc-door--${tone(p)} inc-door--knock`}>
+      <div className="inc-door__plate" aria-hidden="true">{201 + i}</div>
       <div className="inc-door__meta">
         <span className="inc-mono">{p.role}</span>
         {p.year && <span className="inc-mono">{p.year}</span>}
@@ -211,10 +207,11 @@ function Door({ p, i }) {
         ))}
       </ul>
       <div className="inc-door__foot">
-        <span className="inc-door__knob" aria-hidden="true" />
+        <span className={`inc-door__lock ${p.link ? 'is-live' : ''}`} aria-hidden="true"><i /></span>
+        <span className="inc-door__expand" aria-hidden="true">Open file</span>
         {p.link ? (
           <a className="inc-cbtn inc-cbtn--sm" href={p.link} target="_blank" rel="noreferrer" aria-label={`Open ${p.title}`}>
-            Walk straight in <span aria-hidden="true">↗</span>
+            Visit <span aria-hidden="true">↗</span>
           </a>
         ) : (
           <span className="inc-door__locked">Do not disturb</span>
@@ -256,16 +253,16 @@ export function Hallway3() {
 
   const { scrollYProgress: p } = useScroll({ target: wide ? runRef : stackRef, offset: wide ? ['start start', 'end end'] : ['start end', 'end start'] });
   const x = useTransform(p, (v) => -v * dims.max);
-  const sway = useTransform(p, (v) => Math.sin(v * Math.PI * 6) * 2.5);
+  const sway = useTransform(p, (v) => Math.sin(v * Math.PI * 6) * 1.2);
 
   const intro = (
     <div className="inc-hall__intro">
-      <LevelTag n="02½" name="The corridor" factor="400" />
+      <LevelTag slug="Int. Hotel corridor — night" n="02" name="The corridor" factor="400" />
       <Label>Projects</Label>
       <Chars text="Selected work." className="inc-h2" />
       <p className="inc-lede">
-        A mix of AvlokAI products, AI automation builds, and cybersecurity labs. Client projects are anonymized or
-        omitted; everything below is mine to talk about.
+        A mix of AvlokAI products, small tools, playgrounds and cybersecurity labs. Client projects are anonymised or
+        omitted; everything behind these doors is mine to talk about. Open any door for the full file.
       </p>
       <dl className="inc-plaques inc-plaques--stack">
         {projMeta.map((m) => (
@@ -275,7 +272,7 @@ export function Hallway3() {
           </div>
         ))}
       </dl>
-      {wide && <Hand>keep scrolling. the hallway handles the rest. it rotates. hold on.</Hand>}
+      {wide && <Hand>keep scrolling. gravity is about to turn the hallway over.</Hand>}
     </div>
   );
 
@@ -311,15 +308,15 @@ export function Hallway3() {
               <Door key={pr.title} p={pr} i={i} />
             ))}
             <div className="inc-hall__end" aria-hidden="true">
-              <span className="inc-hand">end of the hall.</span>
-              <span className="inc-hand">the stairs go down. further down.</span>
+              <span className="inc-hall__end-k">End of the corridor</span>
+              <span className="inc-paren">(the stairwell only goes one way from here. down.)</span>
             </div>
           </motion.div>
           <div className="inc-hall__hud" aria-hidden="true">
             <span>
-              Room <Live value={p} format={(v) => String(Math.min(projects.length, Math.max(1, Math.round(v * (projects.length - 1)) + 1))).padStart(2, '0')} /> / {projects.length}
+              Room <Live value={p} format={(v) => String(Math.min(projects.length, Math.max(1, Math.round(v * (projects.length - 1)) + 1)) + 200)} />
             </span>
-            <span>Roll ↻ <Live value={p} format={(v) => `${Math.round(v * 360) % 360}°`} /></span>
+            <span>Roll <Live value={p} format={(v) => `${pad(Math.round(v * 360) % 360)}°`} /></span>
           </div>
         </div>
       </div>
@@ -328,12 +325,65 @@ export function Hallway3() {
 }
 
 /* ============================================================== FORTRESS */
+/* Ridge lines for the mountains: three layers, back to front, each lighter
+   with distance. No outlines; atmosphere does the work. */
+function Peaks() {
+  const ridges = useMemo(() => {
+    const r = rng(31);
+    return [0, 1, 2].map((layer) => {
+      const base = 300 - layer * 60;
+      const amp = 170 - layer * 40;
+      let d = `M0 400 L0 ${base}`;
+      for (let x = 0; x <= 1600; x += 40 + r() * 70) {
+        d += ` L${x.toFixed(0)} ${(base - r() * amp).toFixed(0)}`;
+      }
+      return `${d} L1600 ${base} L1600 400 Z`;
+    });
+  }, []);
+  return (
+    <svg className="inc-peaks" viewBox="0 0 1600 400" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="inc-pk0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#c9d4dd" /><stop offset="1" stopColor="#9aabb9" /></linearGradient>
+        <linearGradient id="inc-pk1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e9eef2" /><stop offset=".5" stopColor="#a9b8c4" /><stop offset="1" stopColor="#7d8f9e" /></linearGradient>
+        <linearGradient id="inc-pk2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f5f8fa" /><stop offset=".4" stopColor="#c4d0d9" /><stop offset="1" stopColor="#dde5eb" /></linearGradient>
+        <linearGradient id="inc-pkfog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#dfe7ed" stopOpacity="0" /><stop offset="1" stopColor="#e6edf2" stopOpacity=".9" /></linearGradient>
+      </defs>
+      {ridges.map((d, i) => (
+        <g key={i}>
+          <path d={d} fill={`url(#inc-pk${i})`} />
+          {i < 2 && <rect x="0" y="120" width="1600" height="280" fill="url(#inc-pkfog)" />}
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+const BOLTS = 16;
+function SteelDoor({ wheel }) {
+  return (
+    <div className="inc-steel">
+      <div className="inc-steel__face">
+        {Array.from({ length: BOLTS }, (_, i) => (
+          <span key={i} className="inc-steel__bolt" style={{ '--a': `${(i / BOLTS) * 360}deg` }} />
+        ))}
+        <div className="inc-steel__plate">
+          <span>Level 3 · Secure</span>
+        </div>
+        <motion.div className="inc-steel__wheel" style={{ rotate: wheel }}>
+          <span /><span /><span />
+          <i />
+        </motion.div>
+      </div>
+    </div>
+  );
+}
+
 export function Fortress3() {
   const vaultRef = useRef(null);
   const { reduced } = useDream();
   const { scrollYProgress: p } = useScroll({ target: vaultRef, offset: ['start 85%', 'center 45%'] });
   const wheel = useT(reduced, p, [0, 0.55], [0, 540], 540);
-  const door = useT(reduced, p, [0.5, 1], [0, -108], -108);
+  const door = useT(reduced, p, [0.5, 1], [0, -104], -104);
   const glow = useT(reduced, p, [0.55, 1], [0, 1], 1);
 
   return (
@@ -341,62 +391,48 @@ export function Fortress3() {
       <Weather kind="snow" />
       <div className="inc-l3__fog" aria-hidden="true" />
       <div className="inc-l3__peaks" aria-hidden="true">
-        <Fortress />
+        <Peaks />
       </div>
       <div className="inc-wrap">
-        <LevelTag n="03" name="The fortress" factor="8,000" />
+        <LevelTag slug="Ext. Mountain fortress — day — snow" n="03" name="The fortress" factor="8,000" />
         <Label>Highlights · 2026</Label>
         <Chars text="The vault." className="inc-h2" />
-        <Hand>whatever sits in the safe at the bottom is the idea that sticks.</Hand>
+        <Hand>whatever sits in the vault at the bottom is the idea that sticks.</Hand>
 
         <div className="inc-vault" ref={vaultRef}>
-          <motion.div className="inc-vault__inside">
+          <div className="inc-vault__inside">
             <motion.div className="inc-vault__light" style={{ opacity: glow }} aria-hidden="true" />
             <h3 className="inc-vault__title">Highlights</h3>
-            <ul className="inc-vault__list">
+            <ol className="inc-vault__list">
               {achievements.map((a, i) => (
-                <li key={a} style={{ '--i': i }}>
-                  <span className="inc-vault__star" aria-hidden="true">✦</span>
+                <li key={a}>
+                  <span className="inc-vault__n" aria-hidden="true">{pad(i + 1)}</span>
                   {a}
                 </li>
               ))}
-            </ul>
-          </motion.div>
+            </ol>
+          </div>
           <motion.div className="inc-vault__door" style={{ rotateY: door }} aria-hidden="true">
-            <VaultDoor wheel={false} />
-            <motion.div className="inc-vault__wheel" style={{ rotate: wheel }}>
-              <svg viewBox="-130 -130 260 260">
-                <circle r="74" fill="none" stroke="#0b0f15" strokeWidth="12" />
-                <circle r="74" fill="none" stroke="#c9a15a" strokeWidth="6" />
-                {[0, 60, 120].map((r) => (
-                  <g key={r} transform={`rotate(${r})`}>
-                    <path d="M-112 0 H112" stroke="#0b0f15" strokeWidth="14" strokeLinecap="round" />
-                    <path d="M-112 0 H112" stroke="#c9a15a" strokeWidth="7" strokeLinecap="round" />
-                  </g>
-                ))}
-                <circle r="26" fill="#c9a15a" stroke="#0b0f15" strokeWidth="6" />
-              </svg>
-            </motion.div>
+            <SteelDoor wheel={wheel} />
           </motion.div>
         </div>
 
         <div className="inc-group">
           <div className="inc-group__head">
             <h3 className="inc-h3">Training</h3>
-            <span className="inc-mono">lift passes · valid all season</span>
+            <span className="inc-mono">Clearance · issued</span>
           </div>
           <div className="inc-tickets">
             {training.map((t, i) => (
               <Pop key={t.title} className="inc-ticket" delay={i * 120}>
                 <span className="inc-ticket__stub" aria-hidden="true">
-                  <b>Pass</b>
-                  <span>0{i + 1}</span>
+                  <b>Access</b>
+                  <span>{pad(i + 1)}</span>
                 </span>
                 <span className="inc-ticket__body">
                   <span className="inc-mono">{t.period}</span>
-                  <span className="inc-ticket__title">
-                    {t.title} · <span className="inc-ticket__org">{t.org}</span>
-                  </span>
+                  <span className="inc-ticket__title">{t.title}</span>
+                  <span className="inc-ticket__org">{t.org}</span>
                   <span className="inc-ticket__detail">{t.detail}</span>
                 </span>
               </Pop>
@@ -434,30 +470,45 @@ function handleSubmit(e) {
   window.open(gmailUrl, '_blank', 'noopener,noreferrer');
 }
 
-/* Stairs that only ever go up: a treadmill of steps under a climber. */
+/* An isometric flight of stairs that climbs forever: the whole flight slides
+   down exactly one step per loop, so it never arrives and never runs out. */
+const ISO = { s: 16, r: 0.55, w: 3 };
+function isoPt(x, y, z) {
+  const { s } = ISO;
+  return `${(168 + (x - y) * 0.866 * s).toFixed(1)},${(112 + (x + y) * 0.5 * s - z * s).toFixed(1)}`;
+}
 function EndlessStairs() {
+  const { r, w } = ISO;
+  const steps = [];
+  for (let i = 11; i >= -2; i -= 1) {
+    const x0 = -(i + 1);
+    const x1 = -i;
+    const z = (i + 1) * r;
+    const zb = i * r;
+    steps.push(
+      <g key={i}>
+        <polygon className="inc-endless__side" points={[isoPt(x0, w, -4), isoPt(x1, w, -4), isoPt(x1, w, z), isoPt(x0, w, z)].join(' ')} />
+        <polygon className="inc-endless__riser" points={[isoPt(x1, 0, zb), isoPt(x1, w, zb), isoPt(x1, w, z), isoPt(x1, 0, z)].join(' ')} />
+        <polygon className="inc-endless__tread" points={[isoPt(x0, 0, z), isoPt(x1, 0, z), isoPt(x1, w, z), isoPt(x0, w, z)].join(' ')} />
+      </g>,
+    );
+  }
   return (
-    <svg className="inc-endless" viewBox="0 0 220 160" aria-hidden="true">
+    <svg className="inc-endless" viewBox="0 0 220 150" aria-hidden="true">
       <defs>
-        <clipPath id="inc-stair-clip"><rect x="0" y="0" width="220" height="160" /></clipPath>
-        <linearGradient id="inc-stair-g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#c9d6dc" />
-          <stop offset="1" stopColor="#7d939c" />
+        <clipPath id="inc-stair-clip"><rect x="0" y="0" width="220" height="150" /></clipPath>
+        <linearGradient id="inc-stair-fade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0" />
+          <stop offset=".25" stopColor="#fff" stopOpacity="1" />
+          <stop offset=".8" stopColor="#fff" stopOpacity="1" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
+        <mask id="inc-stair-mask"><rect width="220" height="150" fill="url(#inc-stair-fade)" /></mask>
       </defs>
-      <g clipPath="url(#inc-stair-clip)">
-        <g className="inc-endless__steps">
-          {Array.from({ length: 10 }, (_, i) => (
-            <path key={i} d={`M${-40 + i * 32} ${200 - i * 22} h32 v-22`} fill="none" stroke="url(#inc-stair-g)" strokeWidth="3" />
-          ))}
-          {Array.from({ length: 10 }, (_, i) => (
-            <path key={`f${i}`} d={`M${-40 + i * 32} ${200 - i * 22} h32 v40 h-32 Z`} fill="rgba(201,214,220,.08)" />
-          ))}
+      <g clipPath="url(#inc-stair-clip)" mask="url(#inc-stair-mask)">
+        <g className="inc-endless__steps" style={{ '--dx': `${(0.866 * ISO.s).toFixed(2)}px`, '--dy': `${(0.5 * ISO.s + r * ISO.s).toFixed(2)}px` }}>
+          {steps}
         </g>
-      </g>
-      <g className="inc-endless__climber">
-        <circle cx="112" cy="72" r="6" fill="#e8a14a" />
-        <path d="M112 78 V98 M112 86 L104 94 M112 86 L120 92 M112 98 L106 110 M112 98 L118 108" stroke="#e8a14a" strokeWidth="3" strokeLinecap="round" />
       </g>
     </svg>
   );
@@ -466,10 +517,10 @@ function EndlessStairs() {
 function Crumble({ side }) {
   const bits = useMemo(() => {
     const r = rng(side === 'l' ? 5 : 9);
-    return Array.from({ length: 14 }, () => ({ x: r() * 100, s: 4 + r() * 12, d: r() * 6, t: 4 + r() * 4 }));
+    return Array.from({ length: 14 }, () => ({ x: r() * 100, s: 3 + r() * 9, d: r() * 6, t: 5 + r() * 4 }));
   }, [side]);
   return bits.map((b, i) => (
-    <span key={i} className="inc-crumb" style={{ left: `${b.x}%`, width: b.s, height: b.s, animationDelay: `${b.d}s`, animationDuration: `${b.t}s` }} />
+    <span key={i} className="inc-crumb" style={{ left: `${b.x}%`, width: b.s, height: b.s * 0.7, animationDelay: `${b.d}s`, animationDuration: `${b.t}s` }} />
   ));
 }
 
@@ -479,24 +530,25 @@ export function Limbo() {
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start end', 'end start'] });
   const cliffL = useT(reduced, p, [0, 1], [60, 220], 120);
   const cliffR = useT(reduced, p, [0, 1], [120, 260], 160);
-  const tiltL = useT(reduced, p, [0, 1], [-2, -9], -4);
-  const tiltR = useT(reduced, p, [0, 1], [3, 11], 5);
+  const tiltL = useT(reduced, p, [0, 1], [-1, -6], -3);
+  const tiltR = useT(reduced, p, [0, 1], [2, 8], 4);
+  const LIMBO = ['#6f8587', '#647b7e', '#7a8f90'];
 
   return (
     <section id="inc-limbo" ref={ref} className="inc-scene inc-limbo" aria-label="Limbo — contact">
       <div className="inc-limbo__sky" aria-hidden="true" />
       <div className="inc-limbo__sun" aria-hidden="true" />
       <motion.div className="inc-limbo__cliff inc-limbo__cliff--l" style={{ y: cliffL, rotate: tiltL }} aria-hidden="true">
-        <Skyline seed={41} width={700} height={620} crumble palette={['#8ea4a8', '#7a9196', '#a3b5b6']} lit="#f3dcae" unlit="#4f6a70" litChance={0.12} stroke="#22353a" />
+        <Skyline seed={41} width={700} height={620} crumble palette={LIMBO} lit="#e6d2ab" unlit="#4d6366" litChance={0.06} stroke="none" />
         <Crumble side="l" />
       </motion.div>
       <motion.div className="inc-limbo__cliff inc-limbo__cliff--r" style={{ y: cliffR, rotate: tiltR }} aria-hidden="true">
-        <Skyline seed={77} width={700} height={620} crumble palette={['#8ea4a8', '#7a9196', '#a3b5b6']} lit="#f3dcae" unlit="#4f6a70" litChance={0.12} stroke="#22353a" />
+        <Skyline seed={77} width={700} height={620} crumble palette={LIMBO} lit="#e6d2ab" unlit="#4d6366" litChance={0.06} stroke="none" />
         <Crumble side="r" />
       </motion.div>
 
       <div className="inc-wrap inc-limbo__wrap">
-        <LevelTag n="∞" name="Limbo" factor="∞" />
+        <LevelTag slug="Ext. Limbo — shoreline — dusk" n="∞" name="Limbo" factor="∞" />
         <Label>Contact</Label>
         <Chars text="Let's talk." className="inc-h2 inc-h2--giant" />
         <p className="inc-lede">
@@ -544,7 +596,7 @@ export function Limbo() {
               </div>
               <ol>
                 {nextSteps.map((s, i) => (
-                  <Pop as="li" key={s.step} className="inc-stair" delay={i * 120} style={{ '--i': i }}>
+                  <Pop as="li" key={s.step} className="inc-stair" delay={i * 120}>
                     <span className="inc-stair__n">{s.step}</span>
                     <span>
                       <b>{s.title}</b>
@@ -553,35 +605,33 @@ export function Limbo() {
                   </Pop>
                 ))}
               </ol>
-              <Hand>a staircase that only goes up. paradox, but it gets you there.</Hand>
+              <Hand>a staircase that only goes up. impossible, but it gets you there.</Hand>
             </div>
           </div>
 
           <form onSubmit={handleSubmit} className="inc-postcard">
             <div className="inc-postcard__top" aria-hidden="true">
               <span className="inc-postcard__air">Message from limbo</span>
-              <span className="inc-postcard__stamp">
-                <svg viewBox="0 0 40 50"><path d="M20 6c-6 0-11 2-11 4 0 6 5 14 11 30 6-16 11-24 11-30 0-2-5-4-11-4Z" fill="#c9d3de" stroke="#0b0f15" strokeWidth="2" /><rect x="17.5" y="0" width="5" height="9" rx="2" fill="#c9d3de" stroke="#0b0f15" strokeWidth="1.6" /></svg>
-              </span>
+              <span className="inc-postcard__ref">Ref · {profile.name.split(' ').map((w) => w[0]).join('')}-∞</span>
             </div>
             <p className="inc-postcard__lead">Plant an idea</p>
             <div className="inc-postcard__row">
               <label>
-                <span className="visually-hidden">Your name</span>
+                <span className="inc-postcard__k">Name</span>
                 <input name="name_field" placeholder="Your name" required />
               </label>
               <label>
-                <span className="visually-hidden">Your email</span>
-                <input name="email" type="email" placeholder="Your email" required />
+                <span className="inc-postcard__k">Email</span>
+                <input name="email" type="email" placeholder="you@firm.in" required />
               </label>
             </div>
             <label>
-              <span className="visually-hidden">Subject</span>
-              <input name="subject" placeholder="Subject" />
+              <span className="inc-postcard__k">Subject</span>
+              <input name="subject" placeholder="What is this about" />
             </label>
             <label>
-              <span className="visually-hidden">Message</span>
-              <textarea name="message" rows={8} placeholder="What are you trying to automate, ship, or secure?" required />
+              <span className="inc-postcard__k">Message</span>
+              <textarea name="message" rows={7} placeholder="What are you trying to automate, ship, or secure?" required />
             </label>
             <button type="submit" className="inc-cbtn inc-cbtn--solid">
               Send message <span aria-hidden="true">→</span>
@@ -591,27 +641,56 @@ export function Limbo() {
       </div>
 
       <div className="inc-limbo__sea" aria-hidden="true">
-        <Waves className="inc-waves--back" fill="#2e6f73" crest="#bfe3df" />
-        <Waves fill="#1d5559" crest="#d8f0ec" />
+        <span className="inc-limbo__swell" />
+        <span className="inc-limbo__swell inc-limbo__swell--b" />
       </div>
     </section>
   );
 }
 
 /* ================================================================== KICK */
+/* The synchronised kick. Every level is a track; one cue runs across all of
+   them; the kicks line up on the same beat so everyone wakes together. */
+const tracks = [
+  { lvl: 'Level 03', place: 'Fortress', kick: 'The charges blow' },
+  { lvl: 'Level 02', place: 'Hotel', kick: 'The elevator drops' },
+  { lvl: 'Level 01', place: 'City', kick: 'The van hits the water' },
+  { lvl: 'Reality', place: 'Flight', kick: 'Wake before landing' },
+];
+const KICK_AT = 0.72;
+
+function KickTrack({ t, i, p }) {
+  const fill = useTransform(p, (v) => Math.max(0, Math.min(1, v)));
+  const [hit, setHit] = useState(false);
+  useMotionValueEvent(p, 'change', (v) => setHit(v >= KICK_AT));
+  return (
+    <li className={`inc-track ${hit ? 'is-hit' : ''}`} style={{ '--i': i }}>
+      <span className="inc-track__lvl">
+        <b>{t.lvl}</b>
+        {t.place}
+      </span>
+      <span className="inc-track__lane">
+        <motion.span className="inc-track__fill" style={{ scaleX: fill }} />
+        <span className="inc-track__kick" style={{ left: `${KICK_AT * 100}%` }}>
+          <span className="inc-track__label">{t.kick}</span>
+        </span>
+      </span>
+    </li>
+  );
+}
+
 const featured = projects.filter((p) => p.featured);
 const pageTarget = { '/': 'real', '/about': 'l1', '/skills': 'l2', '/projects': 'hall', '/contact': 'limbo' };
 
 export function Kick() {
-  const dropRef = useRef(null);
+  const seqRef = useRef(null);
   const { go, reduced } = useDream();
   const { toggleFun } = useMode();
   const wake = useWake(toggleFun);
-  const { scrollYProgress: p } = useScroll({ target: dropRef, offset: ['start 90%', 'end 60%'] });
-  const vanY = useT(reduced, p, [0, 1], ['-20%', '235%'], '200%');
-  const vanR = useT(reduced, p, [0, 1], [-6, 28], 24);
-  const splash = useT(reduced, p, [0.84, 0.92, 1], [0, 1, 1], 1);
-  const splashS = useT(reduced, p, [0.84, 1], [0.2, 1], 1);
+  const { scrollYProgress: p } = useScroll({ target: seqRef, offset: ['start 85%', 'end 35%'] });
+  const head = useTransform(p, (v) => `${Math.min(1, v) * 100}%`);
+  const one = useMotionValue(1);
+  const prog = reduced ? one : p;
 
   const rewind = () => {
     document.documentElement.classList.add('inc-rewinding');
@@ -621,25 +700,32 @@ export function Kick() {
 
   return (
     <footer id="inc-kick" className="inc-scene inc-kick" aria-label="The kick — footer">
-      <div className="inc-kick__drop" ref={dropRef} aria-hidden="true">
-        <div className="inc-kick__rail" />
-        <motion.div className="inc-kick__van" style={{ y: vanY, rotate: vanR }}>
-          <Van />
-          <span className="inc-kick__trail" />
-        </motion.div>
-        <motion.div className="inc-kick__splash" style={{ opacity: splash, scale: splashS }}>
-          {Array.from({ length: 9 }, (_, i) => <span key={i} style={{ '--i': i }} />)}
-        </motion.div>
-        <div className="inc-kick__water" />
-        <p className="inc-kick__slow">slow motion · 1/20 speed</p>
-      </div>
-
       <div className="inc-wrap">
-        <LevelTag n="↑" name="The kick" />
-        <Chars text="Time for the kick." className="inc-h2" />
+        <LevelTag slug="Int. Van — falling — slow motion" n="↑" name="The kick" />
+        <Chars text="The kick." className="inc-h2" />
         <p className="inc-lede">
-          Same site, dreamt louder. When you're ready, wake up, or go back under for another round.
+          Every level wakes on the same beat. When you're ready, wake up into the plain site, or go back under for
+          another round.
         </p>
+
+        <div className="inc-seq" ref={seqRef}>
+          <div className="inc-seq__cue">
+            <span>Music cue</span>
+            <span className="inc-seq__wave" aria-hidden="true">{Array.from({ length: 48 }, (_, i) => <i key={i} style={{ '--h': `${20 + Math.abs(Math.sin(i * 1.7)) * 80}%` }} />)}</span>
+          </div>
+          <ol className="inc-tracks">
+            {tracks.map((t, i) => (
+              <KickTrack key={t.lvl} t={t} i={i} p={prog} />
+            ))}
+          </ol>
+          {!reduced && (
+            <div className="inc-seq__overlay" aria-hidden="true">
+              <motion.span className="inc-seq__head" style={{ left: head }} />
+            </div>
+          )}
+          <p className="inc-seq__note">Synchronised · all levels · one beat</p>
+        </div>
+
         <div className="inc-actions">
           <button type="button" className="inc-cbtn inc-cbtn--solid" onClick={wake}>
             Wake up <span aria-hidden="true">⏏</span>
@@ -687,11 +773,15 @@ export function Kick() {
         <div className="inc-ending">
           <div className="inc-ending__stage" aria-hidden="true">
             <TotemGL mode="ending" />
-            <div className="inc-ending__cut"><span>cut to black</span></div>
+            <div className="inc-ending__cut"><span>Cut to black</span></div>
           </div>
-          <div className="inc-ending__legal">
-            <p>© {new Date().getFullYear()} {profile.name}. All rights reserved.</p>
-            <p className="inc-mono">{profile.role} · {profile.location}</p>
+          <div className="inc-ending__credits">
+            <p className="inc-ending__k">Written, directed and built by</p>
+            <p className="inc-ending__name">{profile.name}</p>
+            <div className="inc-ending__legal">
+              <p>© {new Date().getFullYear()} {profile.name}. All rights reserved.</p>
+              <p className="inc-mono">{profile.role} · {profile.location}</p>
+            </div>
           </div>
         </div>
       </div>

@@ -45,7 +45,7 @@ export default function FunToggle() {
             <span key={i} style={{ '--i': i }}>{c === ' ' ? ' ' : c}</span>
           ))}
         </span>
-        <span className="fun-tip__sub">just for fun · go deeper ↓</span>
+        <span className="fun-tip__sub">a dream-heist cut of this site</span>
       </span>
     </span>
   );

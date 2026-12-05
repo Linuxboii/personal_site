@@ -11,7 +11,7 @@ import { useGL, seeded } from './useGL.js';
    windows, outlines, lighting and fog are all procedural in the shader, so
    there are no textures to load. */
 
-const FOG = new Color('#1b2633');
+const FOG = new Color('#121920');
 
 const buildingVert = /* glsl */ `
   varying vec3 vLocal;
@@ -57,24 +57,27 @@ const buildingFrag = /* glsl */ `
   void main() {
     vec3 n = normalize(vN);
     vec3 L = normalize(vec3(-0.45, 0.75, 0.35));
-    float diff = 0.42 + 0.58 * max(dot(n, L), 0.0);
+    float diff = 0.34 + 0.66 * max(dot(n, L), 0.0);
     float tone = hash(vSeed * 0.37);
-    vec3 base = mix(vec3(0.19, 0.24, 0.30), vec3(0.31, 0.33, 0.36), tone);
+    vec3 base = mix(vec3(0.13, 0.16, 0.19), vec3(0.24, 0.25, 0.27), tone);
+    // concrete banding between floors
+    base *= 0.93 + 0.07 * step(0.5, fract(vLocal.y * 0.95));
     vec3 col = base * diff;
 
     bool side = abs(vObjN.y) < 0.5;
     if (side) {
       float u = abs(vObjN.x) > 0.5 ? vLocal.z : vLocal.x;
       float v = vLocal.y;
-      vec2 g = vec2(u * 2.4, v * 1.9);
+      vec2 g = vec2(u * 3.4, v * 2.6);
       vec2 c = floor(g);
       vec2 f = fract(g);
-      float win = step(0.22, f.x) * step(f.x, 0.78) * step(0.18, f.y) * step(f.y, 0.72);
+      float win = step(0.16, f.x) * step(f.x, 0.84) * step(0.2, f.y) * step(f.y, 0.74);
       float h = hash(c + vSeed);
-      float lit = step(0.64, h);
-      float flick = 0.85 + 0.15 * sin(uTime * (1.0 + h * 3.0) + h * 40.0);
-      vec3 warm = mix(vec3(1.0, 0.70, 0.36), vec3(0.85, 0.92, 1.0), step(0.9, h));
-      vec3 glass = vec3(0.05, 0.07, 0.10) + 0.08 * n.y;
+      float lit = step(0.74, h);
+      float flick = 0.94 + 0.06 * sin(uTime * (0.4 + h * 1.5) + h * 40.0);
+      vec3 warm = mix(vec3(0.92, 0.72, 0.48), vec3(0.72, 0.80, 0.88), step(0.9, h)) * (0.55 + 0.45 * fract(h * 7.31));
+      // dark glass with a faint sky reflection that brightens with height
+      vec3 glass = vec3(0.045, 0.06, 0.08) + 0.05 * smoothstep(0.0, 40.0, vLocal.y);
       vec3 wc = mix(glass, warm * flick, lit);
       col = mix(col, wc, win * step(0.6, vLocal.y));
     } else {
@@ -87,7 +90,10 @@ const buildingFrag = /* glsl */ `
     if (abs(vObjN.x) > 0.5) e = max(a.y, a.z);
     else if (abs(vObjN.z) > 0.5) e = max(a.x, a.y);
     else e = max(a.x, a.z);
-    col = mix(col, vec3(0.03, 0.04, 0.06), smoothstep(0.475, 0.5, e) * 0.85);
+    // soft ambient occlusion at the edges instead of an ink outline
+    col *= 1.0 - 0.25 * smoothstep(0.46, 0.5, e);
+    // darker near the ground
+    col *= 0.6 + 0.4 * smoothstep(0.0, 6.0, vLocal.y);
 
     float f = 1.0 - exp(-pow(vDepth * uDensity, 2.0));
     gl_FragColor = vec4(mix(col, uFog, f), 1.0);
@@ -113,8 +119,8 @@ const groundFrag = /* glsl */ `
   void main() {
     float x = vP.x;
     float z = vP.y;
-    vec3 asphalt = vec3(0.09, 0.11, 0.14);
-    vec3 walk = vec3(0.20, 0.22, 0.25);
+    vec3 asphalt = vec3(0.055, 0.065, 0.08);
+    vec3 walk = vec3(0.12, 0.13, 0.145);
     float ax = abs(x);
     float avenue = step(ax, 5.0);
     float sideStreet = step(abs(mod(ax - 5.0, 16.0) - 14.0), 2.0);
@@ -122,12 +128,14 @@ const groundFrag = /* glsl */ `
     float road = max(avenue, max(sideStreet, cross));
     vec3 col = mix(walk, asphalt, road);
     float dash = step(ax, 0.08) * step(fract(z * 0.18), 0.5) * avenue;
-    col = mix(col, vec3(0.95, 0.72, 0.35), dash);
+    col = mix(col, vec3(0.62, 0.56, 0.44), dash * 0.8);
+    // wet sheen: warm streaks reflected along the avenue
+    col += avenue * vec3(0.06, 0.045, 0.03) * (0.5 + 0.5 * sin(z * 0.9)) * step(0.6, fract(z * 0.07 + x * 0.05));
     float curb = step(abs(ax - 5.0), 0.08);
     col = mix(col, vec3(0.45, 0.48, 0.52), curb);
     // faint architect grid
     vec2 g = abs(fract(vP * 0.5) - 0.5);
-    col += 0.025 * step(0.47, max(g.x, g.y));
+    col += 0.012 * step(0.47, max(g.x, g.y));
     float f = 1.0 - exp(-pow(vDepth * uDensity, 2.0));
     gl_FragColor = vec4(mix(col, uFog, f), 1.0);
   }
