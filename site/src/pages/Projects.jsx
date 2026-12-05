@@ -23,7 +23,7 @@ function Tile({ p, i = 0 }) {
       <article className="flex aspect-square flex-col overflow-hidden rounded-xl border border-line p-6 transition hover:border-ink/40 sm:p-7">
         <div className="flex items-baseline justify-between gap-3">
           <p className="eyebrow">{p.role}</p>
-          {p.year && <span className="font-mono text-[10px] uppercase tracking-widest text-muted">{p.year}</span>}
+          {p.year && <span className="font-mono text-xs text-muted">{p.year}</span>}
         </div>
 
         <h2 className="mt-4 line-clamp-2 font-display text-2xl font-semibold leading-tight">{p.title}</h2>

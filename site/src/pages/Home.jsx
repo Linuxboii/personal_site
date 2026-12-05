@@ -25,13 +25,13 @@ export default function Home() {
             <div className="flex flex-wrap gap-3 lg:col-span-5 lg:col-start-8 lg:justify-end">
               <Link
                 to="/projects"
-                className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-medium text-canvas transition hover:bg-accent"
+                className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-medium text-canvas transition-colors hover:bg-accent"
               >
                 See selected work <ArrowUpRight size={16} />
               </Link>
               <Link
                 to="/contact"
-                className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-3 text-sm font-medium text-ink transition hover:border-ink"
+                className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-3 text-sm font-medium text-ink transition-colors hover:border-ink"
               >
                 <Mail size={16} /> Get in touch
               </Link>
@@ -41,7 +41,7 @@ export default function Home() {
           <dl className="mt-16 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-line pt-8 text-sm sm:grid-cols-3 lg:grid-cols-5">
             {facts.map((f) => (
               <div key={f.label}>
-                <dt className="font-mono text-[10px] uppercase tracking-widest text-muted">{f.label}</dt>
+                <dt className="font-mono text-xs text-muted">{f.label}</dt>
                 <dd className="mt-1.5 leading-snug">{f.value}</dd>
               </div>
             ))}
@@ -54,7 +54,7 @@ export default function Home() {
         <div className="shell py-20">
           <div className="mb-10 flex items-baseline justify-between gap-6">
             <h2 className="font-display text-3xl font-semibold sm:text-4xl">Shipping now</h2>
-            <Link to="/projects" className="font-mono text-xs uppercase tracking-widest text-muted transition hover:text-ink">
+            <Link to="/projects" className="font-mono text-xs text-muted transition-colors hover:text-ink">
               All projects →
             </Link>
           </div>
@@ -62,11 +62,11 @@ export default function Home() {
             {featured.map((p) => (
               <StaggerItem
                 key={p.title}
-                className="mx-card flex flex-col rounded-xl border border-line p-7 transition hover:border-ink/40"
+                className="mx-card flex flex-col rounded-xl border border-line p-7 transition-colors hover:border-ink/40"
               >
                 <div className="flex items-baseline justify-between gap-4">
                   <h3 className="font-display text-2xl font-semibold">{p.title}</h3>
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-muted">{p.year}</span>
+                  <span className="font-mono text-xs text-muted">{p.year}</span>
                 </div>
                 <p className="mt-2 font-display text-lg text-accent">{p.kicker}</p>
                 <p className="mt-4 text-[15px] leading-relaxed text-ink/80">{p.summary}</p>
@@ -87,7 +87,7 @@ export default function Home() {
                   href={p.link}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-5 inline-flex w-fit items-center gap-1.5 border-b border-ink/20 pb-0.5 text-sm font-medium transition hover:border-ink"
+                  className="mt-5 inline-flex w-fit items-center gap-1.5 border-b border-ink/20 pb-0.5 text-sm font-medium transition-colors hover:border-ink"
                 >
                   Open {p.title} <ArrowUpRight size={14} />
                 </a>
@@ -102,7 +102,7 @@ export default function Home() {
         <div className="shell py-20">
           <div className="mb-10 flex items-baseline justify-between gap-6">
             <h2 className="font-display text-3xl font-semibold sm:text-4xl">What I do</h2>
-            <Link to="/skills" className="font-mono text-xs uppercase tracking-widest text-muted transition hover:text-ink">
+            <Link to="/skills" className="font-mono text-xs text-muted transition-colors hover:text-ink">
               All skills →
             </Link>
           </div>
@@ -122,11 +122,11 @@ export default function Home() {
         <Reveal>
           <div className="shell flex flex-col items-start justify-between gap-6 py-16 sm:flex-row sm:items-center">
             <p className="max-w-2xl font-display text-2xl font-medium leading-snug sm:text-3xl">
-              Have a workflow that feels like it should be automated? It probably can be.
+              Running a CA practice on spreadsheets and WhatsApp follow-ups? That work can be automated
             </p>
             <Link
               to="/contact"
-              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-medium text-canvas transition hover:bg-accent"
+              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-medium text-canvas transition-colors hover:bg-accent"
             >
               Start a conversation <ArrowUpRight size={16} />
             </Link>

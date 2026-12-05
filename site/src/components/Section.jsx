@@ -18,7 +18,7 @@ export function PageShell({ eyebrow, title, lede, meta, children }) {
             <dl className="grid grid-cols-2 gap-x-8 gap-y-6 border-t border-line pt-6 text-sm lg:grid-cols-1 lg:gap-y-5">
               {meta.map((m) => (
                 <div key={m.label}>
-                  <dt className="font-mono text-[10px] uppercase tracking-widest text-muted">{m.label}</dt>
+                  <dt className="font-mono text-xs text-muted">{m.label}</dt>
                   <dd className="mt-1.5 leading-snug">{m.value}</dd>
                 </div>
               ))}
@@ -36,7 +36,7 @@ export function SectionTitle({ children, kicker }) {
   return (
     <div className="mb-8 flex items-baseline justify-between gap-6 border-b border-line pb-3">
       <h2 className="font-display text-2xl font-semibold sm:text-3xl">{children}</h2>
-      {kicker && <span className="font-mono text-xs uppercase tracking-widest text-muted">{kicker}</span>}
+      {kicker && <span className="font-mono text-xs text-muted">{kicker}</span>}
     </div>
   );
 }

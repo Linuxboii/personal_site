@@ -1,9 +1,9 @@
 export const profile = {
   name: 'Sushanth Kasturi',
   role: 'Founder, AvlokAI',
-  tagline: 'AI Automation Agency · Cybersecurity Practitioner',
+  tagline: 'AI automation for CA and accounting firms · Cybersecurity practitioner',
   pitch:
-    'I run AvlokAI, an AI automation agency that designs autonomous workflows, AI agents, and integrations that quietly do the work of an extra team.',
+    'I run AvlokAI, an AI automation agency for Indian CA and accounting firms. We build the workflows behind a practice: document collection on WhatsApp, GSTR-2B and AIS matching, compliance calendars, and assistants that answer from the firm’s own SOPs with citations.',
   location: 'Hyderabad, India',
   emailPrimary: 'sushanth@avlokai.com',
   emailFallback: 'ksushanth477@gmail.com',
@@ -30,7 +30,7 @@ export const skills = {
     { name: 'LLM Engineering', detail: 'OpenAI, Anthropic Claude, prompt design, evals' },
     { name: 'RAG Systems', detail: 'PostgreSQL PGVector, chunking, retrieval tuning' },
     { name: 'Integrations & APIs', detail: 'FastAPI, webhooks, OAuth, CRM/Slack/Gmail glue' },
-    { name: 'Agency Delivery', detail: 'Discovery → scoping → ship → maintain for SMB clients' },
+    { name: 'Agency Delivery', detail: 'Process map → fixed-price scope → build → handover, for CA and accounting firms' },
   ],
   cybersecurity: [
     { name: 'Ethical Hacking & VAPT', detail: 'Web, network, infra penetration testing' },
@@ -477,19 +477,19 @@ export const projects = [
   },
   {
     title: 'AvlokAI',
-    short: 'The AI automation agency behind the work — autonomous workflows and agents for SMBs.',
+    short: 'The AI automation agency behind the work: practice workflows and assistants for Indian CA firms.',
     role: 'Founder',
     year: '2025',
     featured: true,
     kicker: 'The agency behind the work.',
     summary:
-      'Founded and operate AvlokAI, an AI automation agency building autonomous workflows and AI agents for small and mid-sized businesses. Lead discovery, scoping, build, and delivery.',
+      'Founded and operate AvlokAI, an AI automation agency that works only with Indian CA firms, tax and GST practices, audit firms and outsourced accounting teams. Fixed price against a written scope, deployed into the client’s own accounts and API keys. I lead the process map, scoping, build and handover.',
     detail: [
-      'Discovery and scoping run directly with the client, not through account managers',
-      'Agents and pipelines wired into the systems a team already uses',
-      'Handover with logging and evals, so the work keeps running after delivery',
+      'GSTR-2B and AIS matching, bank statement categorisation and bill extraction, with an exception queue for anything unsure',
+      'Client document collection and due-date reminders over the official WhatsApp Cloud API, with opt-out honoured',
+      'RAG assistant over the firm’s SOPs, checklists and circulars that cites its source and escalates to a partner',
     ],
-    stack: ['LangChain', 'OpenAI', 'Anthropic', 'n8n', 'Python'],
+    stack: ['n8n', 'Anthropic', 'OpenAI', 'pgvector', 'WhatsApp Cloud API'],
     link: 'https://avlokai.com',
   },
   {
@@ -584,7 +584,7 @@ export const training = [
 
 export const achievements = [
   '2nd place at ABP Infocom Capture The Flag, 300+ participants, 2025',
-  'Founder of AvlokAI, an AI automation agency serving SMB clients',
+  'Founder of AvlokAI, an AI automation agency for Indian CA and accounting firms',
   'Shipped Consensus Engine, a 20-agent idea evaluation product',
   'Shipped Gatecheck, a pre-submission audit for research manuscripts',
   'Built and operates an internal RAG knowledge assistant and autonomous lead-gen agent',
@@ -601,18 +601,18 @@ export const facts = [
 
 export const services = [
   {
-    title: 'AI Workflow Automation',
+    title: 'Practice automation for CA firms',
     body:
-      'Map manual processes, then replace them with reliable automated pipelines across your CRM, inbox, docs, and tools.',
+      'Compliance calendars, staff task assignment, fee follow-up, GSTR-2B and AIS matching, and WhatsApp document collection, built into the firm’s own accounts.',
   },
   {
     title: 'AI Agents & Assistants',
     body:
-      'Custom agents that research, write, classify, and act, wired into your real systems with guardrails and evals.',
+      'Assistants that answer from a firm’s SOPs, working papers and circulars, cite the passage they used, and hand anything uncertain to a partner.',
   },
   {
     title: 'Cybersecurity Consulting',
     body:
-      'Penetration testing, SOC build-out, and digital forensics support for organizations that need a clear-eyed second opinion.',
+      'Penetration testing, SOC build-out, digital forensics, and security reviews of automations that touch client data.',
   },
 ];

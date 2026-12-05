@@ -39,7 +39,7 @@ function Tab({ to, children, setPosition }) {
       <NavLink
         to={to}
         end={to === '/'}
-        className={`block px-3 py-1.5 text-[11px] font-medium uppercase tracking-wider transition-colors duration-150 md:px-5 md:py-2.5 md:text-xs text-ink group-hover:text-canvas ${
+        className={`block px-3 py-1.5 text-[11px] font-medium transition-colors duration-150 md:px-5 md:py-2.5 md:text-xs text-ink group-hover:text-canvas ${
           isActive ? 'font-semibold' : ''
         }`}
       >

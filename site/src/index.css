@@ -45,11 +45,11 @@ body {
   }
 
   .eyebrow {
-    @apply font-mono text-[11px] uppercase tracking-[0.18em] text-muted;
+    @apply font-mono text-xs text-muted;
   }
 
   .chip {
-    @apply rounded-full bg-accent-soft px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-accent;
+    @apply rounded-full bg-accent-soft px-2.5 py-1 font-mono text-[11px] text-accent;
   }
 }
 
