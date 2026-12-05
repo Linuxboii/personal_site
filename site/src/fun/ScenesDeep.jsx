@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
 import { profile, skills, projects, achievements, training, navLinks } from '../data.js';
 import { useMode } from '../mode.js';
 import { Chars, Pop, Weather, useDream } from './fx.jsx';
@@ -8,6 +8,7 @@ import { Label, LevelTag, Hand, useT } from './ScenesTop.jsx';
 import Hallway from './gl/Hallway.jsx';
 import TotemGL from './gl/TotemGL.jsx';
 import { useWake } from './cinema.jsx';
+import Room from './Room.jsx';
 
 /* Scroll-driven readouts write straight to the DOM, so a counter ticking
    every frame never re-renders the section around it. */
@@ -176,9 +177,13 @@ function tone(p) {
   return 'red';
 }
 
+/* The whole door is the handle: a stretched button on the title opens the
+   room behind it. The link at the foot still goes straight to the product. */
 function Door({ p, i }) {
+  const [open, setOpen] = useState(false);
   return (
-    <article className={`inc-door inc-door--${tone(p)}`} style={{ '--bob': `${(i % 5) * -1.1}s`, '--sway': `${((i % 3) - 1) * 1.4}deg` }}>
+    <>
+    <article className={`inc-door inc-door--${tone(p)} inc-door--knock`} style={{ '--bob': `${(i % 5) * -1.1}s`, '--sway': `${((i % 3) - 1) * 1.4}deg` }}>
       <div className="inc-door__plaque" aria-hidden="true">
         <span>Room</span>
         <b>{String(201 + i)}</b>
@@ -187,7 +192,11 @@ function Door({ p, i }) {
         <span className="inc-mono">{p.role}</span>
         {p.year && <span className="inc-mono">{p.year}</span>}
       </div>
-      <h3 className="inc-door__title">{p.title}</h3>
+      <h3 className="inc-door__title">
+        <button type="button" className="inc-door__open" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={`Room ${201 + i}, ${p.title}: open the door`}>
+          {p.title}
+        </button>
+      </h3>
       {p.sanskrit ? (
         <p className="inc-door__kicker">
           <span lang="sa">{p.sanskrit}</span> <span className="inc-door__meaning">· {p.meaning}</span>
@@ -205,13 +214,17 @@ function Door({ p, i }) {
         <span className="inc-door__knob" aria-hidden="true" />
         {p.link ? (
           <a className="inc-cbtn inc-cbtn--sm" href={p.link} target="_blank" rel="noreferrer" aria-label={`Open ${p.title}`}>
-            Open the door <span aria-hidden="true">↗</span>
+            Walk straight in <span aria-hidden="true">↗</span>
           </a>
         ) : (
           <span className="inc-door__locked">Do not disturb</span>
         )}
       </div>
     </article>
+    <AnimatePresence>
+      {open && <Room p={p} i={i} tone={tone(p)} onClose={() => setOpen(false)} />}
+    </AnimatePresence>
+    </>
   );
 }
 

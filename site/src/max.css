@@ -505,3 +505,228 @@ html[data-mode='max'] .resume-sheet * {
     transform: none !important;
   }
 }
+
+/* --- Broadsheet: a project opened as its own front page -------------------
+   Rendered only in max mode (Projects.jsx). It takes the fill of the tile it
+   came from, so a black tile opens a black page and an accent tile an accent
+   one. Same four levers as the rest of the mode: scale, blocks, rules,
+   density. No shadow, no rotation. */
+
+html[data-mode='max'] .bs {
+  --bs-bg: rgb(var(--c-canvas));
+  --bs-fg: rgb(var(--c-ink));
+  --bs-hi: var(--mx-accent-fill);
+  --bs-hi-fg: var(--mx-accent-fg);
+  --bs-stand: rgb(var(--c-accent));
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bs-bg);
+  color: var(--bs-fg);
+  font-family: 'Geist', system-ui, sans-serif;
+}
+html[data-mode='max'] .bs--block {
+  --bs-bg: var(--mx-block);
+  --bs-fg: var(--mx-block-fg);
+  --bs-stand: var(--mx-accent-on-block);
+}
+html[data-mode='max'] .bs--accent {
+  --bs-bg: var(--mx-accent-fill);
+  --bs-fg: var(--mx-accent-fg);
+  --bs-hi: var(--mx-accent-fg);
+  --bs-hi-fg: var(--mx-accent-fill);
+  --bs-stand: var(--mx-accent-fg);
+}
+
+html[data-mode='max'] .bs__inner {
+  max-width: 96rem;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 4vw, 56px) clamp(32px, 5vw, 64px);
+}
+
+html[data-mode='max'] .bs__mast {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0 12px;
+  border-bottom: 6px solid currentColor;
+  background: var(--bs-bg);
+  font: 600 10px/1 'Geist Mono', ui-monospace, monospace;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+html[data-mode='max'] .bs__mast::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -12px;
+  border-bottom: 1px solid currentColor;
+}
+html[data-mode='max'] .bs__mast-mid { text-align: center; font-variant-numeric: tabular-nums; }
+
+html[data-mode='max'] .bs__close {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 2px solid currentColor;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+html[data-mode='max'] .bs__close:hover,
+html[data-mode='max'] .bs__close:focus-visible {
+  background: var(--bs-fg);
+  color: var(--bs-bg);
+  outline: none;
+}
+
+html[data-mode='max'] .bs__kicker {
+  margin-top: clamp(36px, 6vw, 72px);
+  display: inline-block;
+  border-bottom: 4px solid var(--bs-hi);
+  padding-bottom: 0.3rem;
+  font: 600 10px/1 'Geist Mono', ui-monospace, monospace;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+html[data-mode='max'] .bs__title {
+  margin-top: 20px;
+  font: 700 clamp(3.5rem, 13vw, 12rem)/0.84 'Bricolage Grotesque', system-ui, sans-serif;
+  letter-spacing: -0.055em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+html[data-mode='max'] .bs__stand {
+  margin-top: 20px;
+  max-width: 34ch;
+  color: var(--bs-stand);
+  font: 600 clamp(1.4rem, 2.6vw, 2.25rem)/1.1 'Bricolage Grotesque', system-ui, sans-serif;
+  letter-spacing: -0.03em;
+}
+
+html[data-mode='max'] .bs__stats {
+  margin-top: clamp(32px, 5vw, 56px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 6px solid currentColor;
+  border-bottom: 1px solid currentColor;
+}
+html[data-mode='max'] .bs__stats > div { padding: 20px 20px 18px 0; }
+html[data-mode='max'] .bs__stats > div + div { padding-left: 20px; border-left: 2px solid currentColor; }
+html[data-mode='max'] .bs__stats dd {
+  font: 700 clamp(2.25rem, 6vw, 5.5rem)/0.9 'Bricolage Grotesque', system-ui, sans-serif;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+html[data-mode='max'] .bs__stats dt {
+  margin-top: 10px;
+  font: 500 10px/1.3 'Geist Mono', ui-monospace, monospace;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+
+html[data-mode='max'] .bs__body {
+  margin-top: clamp(28px, 4vw, 48px);
+  display: grid;
+  gap: clamp(24px, 4vw, 56px);
+}
+@media (min-width: 900px) {
+  html[data-mode='max'] .bs__body { grid-template-columns: 7fr 5fr; }
+  html[data-mode='max'] .bs__body--solo { grid-template-columns: 1fr; }
+}
+
+/* The summary is set like a news column: two columns with a rule between
+   them, opened by a drop cap in the highlight colour. */
+html[data-mode='max'] .bs__lede {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  hyphens: auto;
+}
+@media (min-width: 700px) {
+  html[data-mode='max'] .bs__lede {
+    columns: 2;
+    column-gap: 32px;
+    column-rule: 1px solid currentColor;
+  }
+}
+html[data-mode='max'] .bs__lede::first-letter {
+  float: left;
+  margin: 0.06em 0.12em 0 0;
+  padding: 0.04em 0.12em 0;
+  background: var(--bs-hi);
+  color: var(--bs-hi-fg);
+  font: 700 4.2em/0.8 'Bricolage Grotesque', system-ui, sans-serif;
+  letter-spacing: -0.04em;
+}
+
+html[data-mode='max'] .bs__points { border-top: 6px solid currentColor; }
+html[data-mode='max'] .bs__points li {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid currentColor;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+html[data-mode='max'] .bs__points b {
+  font: 700 1.5rem/1 'Bricolage Grotesque', system-ui, sans-serif;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-mode='max'] .bs__foot {
+  margin-top: clamp(32px, 5vw, 56px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-top: 20px;
+  border-top: 6px solid currentColor;
+}
+html[data-mode='max'] .bs__stack,
+html[data-mode='max'] .bs__off {
+  font: 500 10px/1.6 'Geist Mono', ui-monospace, monospace;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+html[data-mode='max'] .bs__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 26px;
+  background: var(--bs-hi);
+  color: var(--bs-hi-fg);
+  font: 700 clamp(1.1rem, 2vw, 1.5rem)/1 'Bricolage Grotesque', system-ui, sans-serif;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+html[data-mode='max'] .bs__go:hover,
+html[data-mode='max'] .bs__go:focus-visible {
+  background: var(--bs-fg);
+  color: var(--bs-bg);
+  outline: none;
+}
+
+@media (max-width: 640px) {
+  html[data-mode='max'] .bs__mast { grid-template-columns: 1fr auto; }
+  html[data-mode='max'] .bs__mast-mid { display: none; }
+  html[data-mode='max'] .bs__stats { grid-template-columns: 1fr; }
+  html[data-mode='max'] .bs__stats > div + div { padding-left: 0; border-left: 0; border-top: 1px solid currentColor; }
+}

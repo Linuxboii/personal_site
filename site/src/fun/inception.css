@@ -79,13 +79,13 @@ html.inc-has-cursor .inc-intro button { cursor: pointer !important; }
 .inc-film__bars span:last-child { bottom: 0; }
 .inc--cut .inc-film__bars span { height: 11vh; }
 
-.inc-cursor { position: fixed; left: 0; top: 0; z-index: 400; pointer-events: none; }
+.inc-cursor { position: fixed; left: 0; top: 0; z-index: 490; pointer-events: none; }
 .inc-cursor span {
   position: absolute; left: -18px; top: -18px; width: 36px; height: 36px; border-radius: 50%;
   border: 1.5px solid rgba(232,161,74,.85); transition: transform .3s var(--ease), background .3s, border-color .3s;
 }
 .inc-cursor.is-hot span { transform: scale(1.7); background: rgba(232,161,74,.12); border-color: var(--amber); }
-.inc-cursor-dot { position: fixed; left: -3px; top: -3px; z-index: 401; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); pointer-events: none; }
+.inc-cursor-dot { position: fixed; left: -3px; top: -3px; z-index: 491; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); pointer-events: none; }
 
 /* ----------------------------------------------------------------- INTRO */
 .inc-intro { position: fixed; inset: 0; z-index: 500; display: grid; place-items: center; background: #000; color: var(--fog); overflow: hidden; }
@@ -680,3 +680,76 @@ html[data-mode='fun'] .floating-actions button:last-child { background: #e8a14a 
 .inc--lite .inc-dossier, .inc--lite .inc-note, .inc--lite .inc-door, .inc--lite .inc-postcard, .inc--lite .inc-board-flap { box-shadow: none; }
 .inc--lite .inc-neon { box-shadow: none; }
 .inc-real__copy, .inc-real__beat, .inc-real__facts, .inc-dive__maze, .inc-hall__track, .inc-l2__wall { will-change: transform, opacity; }
+
+/* ===================================================== ROOM (door opened) */
+/* The door is the handle: its title stretches a button over the whole door. */
+.inc-door__open { all: unset; cursor: pointer; }
+.inc-door__open::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.inc-door__open:focus-visible::after { outline: 2px solid var(--door); outline-offset: 4px; }
+.inc-door--knock { cursor: pointer; transition: border-color .2s ease; }
+.inc-door--knock:hover { border-color: var(--door); }
+.inc-door--knock:hover .inc-door__knob { box-shadow: 0 0 16px var(--door); }
+.inc-door__foot .inc-cbtn, .inc-door__foot .inc-door__locked { position: relative; z-index: 2; }
+
+/* Above the HUD and flood, below the custom cursor (490) and the intro (500). */
+.inc-room { position: fixed; inset: 0; z-index: 480; display: grid; place-items: center; padding: clamp(12px, 3vw, 40px); }
+.inc-room__scrim { position: absolute; inset: 0; border: 0; background: rgba(5,4,3,.86); cursor: pointer; }
+.inc-room__frame {
+  position: relative; width: min(880px, 100%); height: min(780px, 100%);
+  perspective: 1800px; perspective-origin: 30% 50%;
+  /* The doorway: an arch matching the doors in the corridor. */
+  border-radius: 220px 220px 6px 6px / 90px 90px 6px 6px;
+  box-shadow: 0 0 0 10px #140a05, 0 0 0 11px color-mix(in srgb, var(--door) 55%, transparent), 0 40px 80px -30px #000;
+}
+/* The room: one warm lamp from above, the case file under it. */
+.inc-room__inside {
+  position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding: clamp(64px, 9vw, 96px) clamp(22px, 5vw, 56px) clamp(24px, 4vw, 40px);
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 60% 38% at 50% 0%, color-mix(in srgb, var(--door) 22%, transparent), transparent 70%),
+    linear-gradient(180deg, #1c0f08, #0b0604 80%);
+  color: var(--fog);
+}
+.inc-room__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.inc-room__head .inc-mono { color: var(--door); }
+.inc-room__title { margin-top: 18px; font: 400 clamp(3rem, 2rem + 4.5vw, 6rem)/.88 var(--f-display); letter-spacing: .03em; text-transform: uppercase; color: #fff; }
+.inc-room__kicker { margin-top: 8px; font: 400 clamp(1.3rem, 1.1rem + .6vw, 1.7rem)/1.15 var(--f-hand); color: var(--door); }
+.inc-room__summary { margin-top: 18px; max-width: 62ch; font-size: 1rem; line-height: 1.65; color: var(--fog); }
+.inc-room__stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 24px; }
+.inc-room__stats > div { padding: 12px 16px; border: 1px solid rgba(201,161,90,.5); background: linear-gradient(135deg, rgba(201,161,90,.16), rgba(201,161,90,.03)); }
+.inc-room__stats dd { font: 400 2.2rem/1 var(--f-display); letter-spacing: .04em; color: #fff; font-variant-numeric: tabular-nums; }
+.inc-room__stats dt { margin-top: 6px; font: 700 9.5px/1.3 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
+/* Evidence pinned to the wall: each detail is a clue on a scrap of paper. */
+.inc-room__clues { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 14px; margin-top: 26px; }
+.inc-room__clues li { position: relative; padding: 18px 16px 14px; background: var(--paper); color: var(--ink); box-shadow: 0 10px 18px -12px #000; }
+.inc-room__clues li:nth-child(odd) { transform: rotate(-.8deg); }
+.inc-room__clues li:nth-child(even) { transform: rotate(.7deg); }
+.inc-room__clues li::before { content: ''; position: absolute; top: -6px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--door); box-shadow: 0 2px 3px rgba(0,0,0,.5); }
+.inc-room__clues .inc-mono { color: rgba(11,15,21,.55); }
+.inc-room__clues p { margin-top: 6px; font-size: .92rem; line-height: 1.5; }
+.inc-room__chips { margin-top: 26px; padding-top: 0; }
+.inc-room__foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); }
+.inc-room__note { font: 400 1.25rem/1 var(--f-hand); color: var(--dim); }
+
+/* The door leaf. Hinged on the left edge; it swings away into the room. */
+.inc-room__leaf {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  transform-origin: left center; transform-style: preserve-3d; backface-visibility: hidden;
+  display: flex; flex-direction: column; align-items: center; padding-top: 48px;
+  border-radius: inherit;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.35), transparent 8%, transparent 92%, rgba(0,0,0,.35)),
+    linear-gradient(180deg, color-mix(in srgb, var(--door) 30%, #1a0d07), color-mix(in srgb, var(--door) 14%, #0b0604));
+  border: 1px solid color-mix(in srgb, var(--door) 70%, transparent);
+  box-shadow: inset 0 0 0 14px rgba(0,0,0,.28), inset 0 0 0 15px color-mix(in srgb, var(--door) 35%, transparent);
+}
+.inc-room__leaf .inc-door__plaque { margin: 0; }
+.inc-room__leaf-title { margin-top: 26px; font: 400 clamp(2.4rem, 1.6rem + 3vw, 4.4rem)/.9 var(--f-display); letter-spacing: .04em; text-transform: uppercase; color: #fff; text-align: center; padding: 0 24px; }
+.inc-room__knob { position: absolute; right: 36px; top: 54%; width: 22px; height: 22px; }
+
+.inc--still .inc-room__clues li { transform: none; }
+@media (max-width: 640px) {
+  .inc-room { padding: 8px; }
+  .inc-room__frame { height: 100%; border-radius: 120px 120px 6px 6px / 50px 50px 6px 6px; }
+}
