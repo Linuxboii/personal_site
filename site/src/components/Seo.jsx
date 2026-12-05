@@ -35,13 +35,11 @@ export default function Seo() {
     setTag('meta[name="twitter:title"]', { name: 'twitter:title', content: meta.title });
     setTag('meta[name="twitter:description"]', { name: 'twitter:description', content: meta.description });
 
-    // Only the 404 route is withheld from the index.
-    const robots = document.head.querySelector('meta[name="robots"]');
-    if (meta.noindex) {
-      setTag('meta[name="robots"]', { name: 'robots', content: 'noindex, follow' });
-    } else if (robots) {
-      robots.remove();
-    }
+    // Only the 404 route is withheld from the index. Matches prerender.mjs.
+    setTag('meta[name="robots"]', {
+      name: 'robots',
+      content: meta.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1',
+    });
   }, [pathname]);
 
   return null;
