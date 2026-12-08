@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useScroll, useTransform, useMotionValueEvent } from 'framer-motion';
 import { profile, facts, services, skills, projects, education, training, achievements } from '../../data.js';
 import { useT, useMedia, Reveal, Words, FunSwitch } from '../kit.jsx';
+import Spatter3D from './Spatter3D.jsx';
 import { Drop, Splat, OrangeHalf, Slide, Boat, Donut, rng } from './art.jsx';
 
 /* The chapters of the Dexter cut, in reading order. Every fact from the
@@ -247,21 +248,6 @@ export function Code({ reduced: r }) {
 /* ================================================================ SPATTER */
 const ORIGIN = { x: 500, y: 330 };
 
-function Stain({ s, i, n, p, reduced }) {
-  const start = 0.12 + (i / n) * 0.5;
-  const k = useT(reduced, p, [start, start + 0.1], [0, 1], 1);
-  const on = useT(reduced, p, [0.04 + (i / n) * 0.08, 0.1 + (i / n) * 0.08], [0, 1], 1);
-  return (
-    <g>
-      <motion.path d={`M${s.x} ${s.y}L${ORIGIN.x} ${ORIGIN.y}`} className="dex-string" style={{ pathLength: k }} />
-      <motion.g style={{ opacity: on }}>
-        <ellipse cx={s.x} cy={s.y} rx={s.rx} ry={s.ry} transform={`rotate(${s.deg} ${s.x} ${s.y})`} className="dex-stain" />
-        <circle cx={s.x + Math.cos(s.rad) * (s.rx + 10)} cy={s.y + Math.sin(s.rad) * (s.rx + 10)} r={s.ry * 0.35} className="dex-stain" />
-      </motion.g>
-    </g>
-  );
-}
-
 export function Spatter({ reduced }) {
   const ref = useRef(null);
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] });
@@ -299,16 +285,10 @@ export function Spatter({ reduced }) {
               <h2 className="dex-h2 dex-h2--ink">Every stain points back to where it started.</h2>
             </motion.div>
             <div className="dex-wall__plot">
-              <svg viewBox="0 0 1000 600" aria-hidden="true">
-                {stains.map((s, i) => <Stain key={s.name} s={s} i={i} n={stains.length} p={p} reduced={reduced} />)}
-                <motion.g style={{ opacity: originO }}>
-                  <circle cx={ORIGIN.x} cy={ORIGIN.y} r="10" className="dex-origin" />
-                  <circle cx={ORIGIN.x} cy={ORIGIN.y} r="22" className="dex-origin-ring" />
-                </motion.g>
-              </svg>
+              <Spatter3D stains={stains} origin={ORIGIN} progress={p} reduced={reduced} />
               <motion.div className="dex-wall__labels" style={{ opacity: labelsO }} aria-hidden="true">
                 {stains.map((s) => (
-                  <span key={s.name} style={{ left: `${s.x / 10}%`, top: `${s.y / 6}%`, '--dx': Math.cos(s.rad) > 0 ? '28px' : 'calc(-100% - 28px)' }}>{s.name}</span>
+                  <span key={s.name} style={{ left: `${s.x / 10}%`, top: `${s.y / 6}%`, '--dx': Math.cos(s.rad) > 0 ? '40px' : 'calc(-100% - 40px)' }}>{s.name}</span>
                 ))}
               </motion.div>
               <motion.p className="dex-wall__origin" style={{ opacity: originO, left: `${ORIGIN.x / 10}%`, top: `${ORIGIN.y / 6}%` }} aria-hidden="true">

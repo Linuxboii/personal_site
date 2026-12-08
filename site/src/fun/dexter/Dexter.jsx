@@ -4,6 +4,7 @@ import { profile } from '../../data.js';
 import { useMode } from '../../mode.js';
 import { useFonts, useSmoothScroll, useRouteJump, useActiveChapter, useIntro, FunSwitch } from '../kit.jsx';
 import { Drop } from './art.jsx';
+import { useScore } from '../score.js';
 import { ColdOpen, Lab, Code, Spatter, Slides, SliceOfLife, Donuts, Tonight } from './Chapters.jsx';
 import './dexter.css';
 
@@ -49,16 +50,17 @@ function Intro({ phase, enter }) {
         </h1>
         <p className="dex-intro__sub">One day in the life of a very tidy analyst. Eight exhibits.</p>
         <div className="dex-actions dex-actions--center dex-intro__go">
-          <button type="button" className="dex-btn dex-btn--solid" onClick={enter} autoFocus>Open the case</button>
+          <button type="button" className="dex-btn dex-btn--solid" onClick={() => enter(true)} autoFocus>Open the case <span className="dex-btn__k">with sound</span></button>
+          <button type="button" className="dex-btn" onClick={() => enter(false)}>Quietly</button>
         </div>
         <FunSwitch current="dexter" className="dex-switch dex-intro__switch" />
-        <p className="dex-intro__hint">Esc to skip</p>
+        <p className="dex-intro__hint">Esc to skip · best with headphones</p>
       </div>
     </div>
   );
 }
 
-function Hud({ active, go, onLeave }) {
+function Hud({ active, go, onLeave, soundOn, setSound }) {
   const idx = Math.max(0, IDS.indexOf(active));
   return (
     <header className="dex-hud no-print">
@@ -81,7 +83,13 @@ function Hud({ active, go, onLeave }) {
           </button>
         ))}
       </nav>
-      <button type="button" className="dex-btn dex-btn--sm dex-hud__leave" onClick={onLeave}>Close the case</button>
+      <div className="dex-hud__right">
+        <button type="button" className={`dex-snd ${soundOn ? 'is-on' : ''}`} aria-pressed={soundOn} onClick={() => setSound(!soundOn)}>
+          <span className="dex-snd__eq" aria-hidden="true"><i /><i /><i /><i /></span>
+          <span className="dex-snd__t">{soundOn ? 'Sound on' : 'Sound off'}</span>
+        </button>
+        <button type="button" className="dex-btn dex-btn--sm dex-hud__leave" onClick={onLeave}>Close the case</button>
+      </div>
     </header>
   );
 }
@@ -104,7 +112,9 @@ export default function Dexter() {
   const { toggleFun } = useMode();
   useFonts('dex-fonts', FONTS);
   const { lenis, go } = useSmoothScroll(reduced, 'dex', { firstId: 'open', lerp: 0.085 });
-  const [phase, enter] = useIntro('dex-intro-seen', 1100, lenis);
+  const [phase, enterIntro] = useIntro('dex-intro-seen', 1100, lenis);
+  const [soundOn, setSound] = useScore('dexter');
+  const enter = (withSound) => { if (withSound === true) setSound(true); enterIntro(); };
   useRouteJump(ROUTES, go);
   const active = useActiveChapter(IDS, 'dex');
   const [tag, show] = useTag();
@@ -121,6 +131,7 @@ export default function Dexter() {
 
   const leave = () => {
     if (leaving) return;
+    setSound(false);
     if (reduced) { toggleFun(); return; }
     setLeaving(true);
     leaveTimer.current = setTimeout(toggleFun, 1000);
@@ -135,7 +146,7 @@ export default function Dexter() {
     <div className={`dex dex--${active} ${reduced ? 'dex--still' : ''}`}>
       <Intro phase={phase} enter={enter} />
       {phase === 'gone' && <a className="dex-skip" href="#dex-donuts" onClick={(e) => { e.preventDefault(); go('donuts'); }}>Skip to contact</a>}
-      <Hud active={active} go={go} onLeave={leave} />
+      <Hud active={active} go={go} onLeave={leave} soundOn={soundOn} setSound={setSound} />
       <main id="dex-main" tabIndex={-1} style={{ outline: 'none' }}>
         <ColdOpen go={go} reduced={reduced} />
         <Lab reduced={reduced} />

@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useScroll, useTransform, useMotionValueEvent } from 'framer-motion';
 import { profile, facts, services, skills, projects, education, training, achievements } from '../../data.js';
 import { useT, useMedia, Reveal, Words, FunSwitch } from '../kit.jsx';
-import { SlimeBody, Crystal, DragonEye, PrisonSeal, Mask, Octagram, Herb, rng } from './art.jsx';
+import SlimeGL from './SlimeGL.jsx';
+import { Crystal, DragonEye, PrisonSeal, Mask, Octagram, Herb, rng } from './art.jsx';
 
 /* The chapters of the Slime cut, in reading order. Each one carries the
    facts of a page from the minimalist site; the story is the arrangement.
@@ -98,7 +99,7 @@ export function Cave({ go, reduced }) {
         </motion.div>
 
         <motion.div className="slm-cave__slime" style={{ x: slimeX, scale: slimeS }} aria-hidden="true">
-          <SlimeBody className="slm-bounce" id="cave" />
+          <SlimeGL still={reduced} />
         </motion.div>
         <motion.div className="slm-cave__herb" style={{ x: herbX, y: herbY, opacity: herbO }} aria-hidden="true">
           <Herb />
@@ -321,7 +322,7 @@ export function Predator({ reduced }) {
           </div>
           <div className="slm-predator__ring" aria-hidden="true">
             {tools.map((t, i) => <Morsel key={t} name={t} i={i} n={tools.length} p={p} reduced={reduced} radius={radius} />)}
-            <motion.div className="slm-predator__slime" style={{ scale: glowS }}><SlimeBody id="pred" mood={eaten === tools.length ? 'happy' : 'calm'} /></motion.div>
+            <motion.div className="slm-predator__slime" style={{ scale: glowS }}><SlimeGL still={reduced} mood={eaten === tools.length ? 'happy' : 'calm'} /></motion.div>
           </div>
           <div className="slm-predator__notice">
             <motion.div style={{ opacity: a1 }}>
@@ -539,7 +540,7 @@ export function Founding({ onLeave, onCook, current }) {
       <div className="slm-wrap slm-founding__inner">
         <Kicker arc="Season 3">The founding festival</Kicker>
         <Words text="The town is open. Thank you for visiting Tempest." className="slm-h2 slm-h2--center" />
-        <div className="slm-founding__slime" aria-hidden="true"><SlimeBody id="end" mood="happy" className="slm-bounce" /></div>
+        <div className="slm-founding__slime" aria-hidden="true"><SlimeGL mood="happy" /></div>
         <div className="slm-actions slm-actions--center">
           <button type="button" className="slm-btn slm-btn--solid" onClick={onLeave}>Return to the other world</button>
           <button type="button" className="slm-btn" onClick={onCook}>Taste Shion’s cooking</button>

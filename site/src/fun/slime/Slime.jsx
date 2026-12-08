@@ -3,7 +3,8 @@ import { useReducedMotion } from 'framer-motion';
 import { profile } from '../../data.js';
 import { useMode } from '../../mode.js';
 import { useFonts, useSmoothScroll, useRouteJump, useActiveChapter, useIntro, FunSwitch } from '../kit.jsx';
-import { SlimeBody } from './art.jsx';
+import SlimeGL from './SlimeGL.jsx';
+import { useScore } from '../score.js';
 import { Sage, Cave, Status, Naming, Predator, Labyrinth, Harvest, Walpurgis, Founding } from './Chapters.jsx';
 import './slime.css';
 
@@ -41,22 +42,23 @@ function Intro({ phase, enter }) {
   return (
     <div className={`slm-intro ${phase === 'leaving' ? 'is-leaving' : ''}`} role="dialog" aria-modal="true" aria-label="Slime cut opening">
       <div className="slm-intro__inner">
-        <div className="slm-intro__drop" aria-hidden="true"><SlimeBody id="intro" className="slm-intro__slime" /></div>
+        <div className="slm-intro__drop" aria-hidden="true"><SlimeGL /></div>
         <Sage kind="Notice" className="slm-intro__sage">Confirming reincarnation… Understood.</Sage>
         <p className="slm-intro__by">A portfolio by {profile.name}</p>
         <h1 className="slm-intro__title">{title}</h1>
         <p className="slm-intro__arcs"><span>Season 1</span><span>Season 2</span><span>Season 3</span></p>
         <div className="slm-actions slm-actions--center slm-intro__go">
-          <button type="button" className="slm-btn slm-btn--solid" onClick={enter} autoFocus>Open your eyes</button>
+          <button type="button" className="slm-btn slm-btn--solid" onClick={() => enter(true)} autoFocus>Open your eyes <span className="slm-btn__k">with sound</span></button>
+          <button type="button" className="slm-btn" onClick={() => enter(false)}>Quietly</button>
         </div>
         <FunSwitch current="slime" className="slm-switch slm-intro__switch" />
-        <p className="slm-intro__hint">Esc to skip</p>
+        <p className="slm-intro__hint">Esc to skip · best with headphones</p>
       </div>
     </div>
   );
 }
 
-function Hud({ active, go, onLeave }) {
+function Hud({ active, go, onLeave, soundOn, setSound }) {
   const idx = Math.max(0, IDS.indexOf(active));
   return (
     <header className="slm-hud no-print">
@@ -79,7 +81,13 @@ function Hud({ active, go, onLeave }) {
           </button>
         ))}
       </nav>
-      <button type="button" className="slm-btn slm-btn--sm slm-hud__leave" onClick={onLeave}>Leave</button>
+      <div className="slm-hud__right">
+        <button type="button" className={`slm-snd ${soundOn ? 'is-on' : ''}`} aria-pressed={soundOn} onClick={() => setSound(!soundOn)}>
+          <span className="slm-snd__eq" aria-hidden="true"><i /><i /><i /><i /></span>
+          <span className="slm-snd__t">{soundOn ? 'Sound on' : 'Sound off'}</span>
+        </button>
+        <button type="button" className="slm-btn slm-btn--sm slm-hud__leave" onClick={onLeave}>Leave</button>
+      </div>
     </header>
   );
 }
@@ -102,7 +110,9 @@ export default function Slime() {
   const { toggleFun } = useMode();
   useFonts('slm-fonts', FONTS);
   const { lenis, go } = useSmoothScroll(reduced, 'slm', { firstId: 'cave' });
-  const [phase, enter] = useIntro('slm-intro-seen', 1100, lenis);
+  const [phase, enterIntro] = useIntro('slm-intro-seen', 1100, lenis);
+  const [soundOn, setSound] = useScore('slime');
+  const enter = (withSound) => { if (withSound === true) setSound(true); enterIntro(); };
   useRouteJump(ROUTES, go);
   const active = useActiveChapter(IDS, 'slm');
   const [toast, say] = useToast();
@@ -119,6 +129,7 @@ export default function Slime() {
 
   const leave = () => {
     if (leaving) return;
+    setSound(false);
     if (reduced) { toggleFun(); return; }
     setLeaving(true);
     leaveTimer.current = setTimeout(toggleFun, 900);
@@ -134,7 +145,7 @@ export default function Slime() {
     <div className={`slm slm--${active} ${reduced ? 'slm--still' : ''}`}>
       <Intro phase={phase} enter={enter} />
       {phase === 'gone' && <a className="slm-skip" href="#slm-walpurgis" onClick={(e) => { e.preventDefault(); go('walpurgis'); }}>Skip to contact</a>}
-      <Hud active={active} go={go} onLeave={leave} />
+      <Hud active={active} go={go} onLeave={leave} soundOn={soundOn} setSound={setSound} />
       <main id="slm-main" tabIndex={-1} style={{ outline: 'none' }}>
         <Cave go={go} reduced={reduced} />
         <Status />
