@@ -92,6 +92,9 @@ html[data-mode='fun'][data-fun='dexter'] body { background: #100e0e; }
 .dex-open__facts dt { font-size: 12px; color: var(--t3); }
 .dex-open__facts dd { margin: 0; font-size: 14px; color: var(--t2); }
 
+.dex-opengl { position: absolute; inset: 0; z-index: 1; }
+.dex-opengl[data-gl='on'] ~ .dex-shot .dex-shot__pic > * { visibility: hidden; }
+.dex-opengl[data-gl='on'] ~ .dex-shot :is(.dex-shot__time, .dex-shot__line) { text-shadow: 0 0 18px rgba(235, 229, 218, .9), 0 0 4px rgba(235, 229, 218, .7); }
 .dex-shot { position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 0 24px; text-align: center; pointer-events: none; color: var(--ink); }
 .dex-shot__pic { position: relative; display: grid; place-items: center; width: min(420px, 80vw); height: 260px; margin-bottom: 20px; }
 .dex-shot__fall { position: absolute; left: 50%; top: 50%; margin: -20px 0 0 -14px; }

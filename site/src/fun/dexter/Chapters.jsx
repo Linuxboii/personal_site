@@ -4,8 +4,9 @@ import { profile, facts, services, skills, projects, education, training, achiev
 import { useT, useMedia, Reveal, Words, FunSwitch } from '../kit.jsx';
 import Spatter3D from './Spatter3D.jsx';
 import SeaGL from './SeaGL.jsx';
-import { DonutPhoto } from './props3d.jsx';
-import { Drop, Splat, OrangeHalf, Slide, Boat, rng } from './art.jsx';
+import ColdOpenGL from './ColdOpenGL.jsx';
+import { DonutPhoto, SlidePhoto } from './props3d.jsx';
+import { Drop, Splat, OrangeHalf, Boat, rng } from './art.jsx';
 
 /* The chapters of the Dexter cut, in reading order. Every fact from the
    minimalist site is here; the story is only the arrangement.
@@ -80,6 +81,7 @@ export function ColdOpen({ go, reduced }) {
     <section id="dex-open" ref={ref} className={`dex-ch dex-open ${reduced ? 'is-still' : ''}`} aria-label="Cold open — home">
       <div className="dex-open__stage">
         <motion.div className="dex-open__day" style={{ opacity: day }} aria-hidden="true" />
+        <ColdOpenGL progress={p} reduced={reduced} />
 
         <motion.div className="dex-open__copy" style={{ opacity: copyOp, y: copyY, visibility: heroGone ? 'hidden' : 'visible' }}>
           <Tag n={1}>Cold open · Hyderabad, not Miami</Tag>
@@ -343,7 +345,7 @@ function Viewer({ p, n, onClose, sheet }) {
   return (
     <article ref={ref} tabIndex={-1} className={`dex-viewer ${sheet ? 'is-sheet' : ''}`} aria-label={`Slide ${n}: ${p.title}`}>
       {sheet && <button type="button" className="dex-viewer__close" onClick={onClose}>Close</button>}
-      <div className="dex-viewer__lens" aria-hidden="true"><Slide seed={n} className="dex-viewer__slide" /></div>
+      <div className="dex-viewer__lens" aria-hidden="true"><SlidePhoto seed={n} className="dex-viewer__slide" /></div>
       <p className="dex-viewer__n">Slide SK-{String(n).padStart(2, '0')} · {[p.role, p.year].filter(Boolean).join(' · ')}</p>
       <h3 className="dex-viewer__t">{p.title}</h3>
       {p.kicker && <p className="dex-viewer__k">{p.kicker}</p>}
@@ -399,7 +401,7 @@ export function Slides({ reduced }) {
             {projects.map((pr, i) => (
               <li key={pr.title}>
                 <button type="button" className={`dex-slot ${sel === i ? 'is-on' : ''}`} aria-pressed={sel === i} onClick={(e) => pick(i, e)}>
-                  <Slide seed={i + 1} />
+                  <SlidePhoto seed={i + 1} />
                   <span className="dex-slot__n">SK-{String(i + 1).padStart(2, '0')}</span>
                   <span className="dex-slot__t">{pr.title}</span>
                 </button>
