@@ -250,6 +250,18 @@ export function Code({ reduced: r }) {
 /* ================================================================ SPATTER */
 const ORIGIN = { x: 500, y: 330 };
 
+/* A wall label sits beside its stain, or above it when the satellites trail
+   flat to the side, so the drops never run through the text. rad is in
+   three.js space, where y points up. */
+function labelAt(rad) {
+  const c = Math.cos(rad);
+  const above = Math.abs(c) > 0.85 && Math.sin(rad) > -0.3;
+  if (above) return { '--tx': '-50%', '--ty': 'calc(-100% - 20px)' };
+  // drops climbing diagonally would cross a label on their own side
+  const right = c > 0 || (c < -0.5 && Math.sin(rad) < -0.3);
+  return { '--tx': right ? '40px' : 'calc(-100% - 40px)', '--ty': '-50%' };
+}
+
 export function Spatter({ reduced }) {
   const ref = useRef(null);
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] });
@@ -290,7 +302,7 @@ export function Spatter({ reduced }) {
               <Spatter3D stains={stains} origin={ORIGIN} progress={p} reduced={reduced} />
               <motion.div className="dex-wall__labels" style={{ opacity: labelsO }} aria-hidden="true">
                 {stains.map((s) => (
-                  <span key={s.name} style={{ left: `${s.x / 10}%`, top: `${s.y / 6}%`, '--dx': Math.cos(s.rad) > 0 ? '40px' : 'calc(-100% - 40px)' }}>{s.name}</span>
+                  <span key={s.name} style={{ left: `${s.x / 10}%`, top: `${s.y / 6}%`, ...labelAt(s.rad) }}>{s.name}</span>
                 ))}
               </motion.div>
               <motion.p className="dex-wall__origin" style={{ opacity: originO, left: `${ORIGIN.x / 10}%`, top: `${ORIGIN.y / 6}%` }} aria-hidden="true">

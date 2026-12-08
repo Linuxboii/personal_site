@@ -98,7 +98,7 @@ export default function CaveGL({ progress, reduced = false, className = '' }) {
     const motes = new Points(mg, new ShaderMaterial({
       transparent: true, depthWrite: false, blending: AdditiveBlending,
       uniforms: { uTime: { value: 0 }, uMap: { value: dotTex(32, 0.15) } },
-      vertexShader: `uniform float uTime; varying float vA; void main(){ vec3 p = position; float s = fract(sin(dot(p, vec3(12.9,78.2,37.7)))*43758.5); p.y = mod(p.y + uTime*(0.15+s*0.25), 12.0); p.x += sin(uTime*0.3 + s*30.0)*0.6; vec4 mv = modelViewMatrix*vec4(p,1.0); vA = (0.5 + 0.5*sin(uTime*(1.0+s*2.0) + s*40.0)) * smoothstep(40.0, 3.0, -mv.z); gl_PointSize = (1.0 + s*2.0) * 40.0 / -mv.z; gl_Position = projectionMatrix*mv; }`,
+      vertexShader: `uniform float uTime; varying float vA; void main(){ vec3 p = position; float s = fract(sin(dot(p, vec3(12.9,78.2,37.7)))*43758.5); p.y = mod(p.y + uTime*(0.15+s*0.25), 12.0); p.x += sin(uTime*0.3 + s*30.0)*0.6; vec4 mv = modelViewMatrix*vec4(p,1.0); vA = (0.5 + 0.5*sin(uTime*(1.0+s*2.0) + s*40.0)) * smoothstep(40.0, 9.0, -mv.z) * smoothstep(4.0, 8.0, -mv.z); gl_PointSize = min((1.0 + s*2.0) * 40.0 / -mv.z, 9.0); gl_Position = projectionMatrix*mv; }`,
       fragmentShader: 'uniform sampler2D uMap; varying float vA; void main(){ gl_FragColor = vec4(vec3(0.5, 1.2, 2.0) * texture2D(uMap, gl_PointCoord).r * vA, 1.0); }',
     }));
     motes.frustumCulled = false;

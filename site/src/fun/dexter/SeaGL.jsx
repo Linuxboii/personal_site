@@ -60,7 +60,7 @@ export default function SeaGL({ progress, reduced = false, className = '' }) {
     const cruiser = boat();
     cruiser.scale.setScalar(1.7);
     scene.add(cruiser);
-    const post = createPost(renderer, scene, camera, { bloom: 0.8, radius: 0.75, threshold: 1.15, ca: 0.002, vignette: 0.4, grain: 0.05 });
+    const post = createPost(renderer, scene, camera, { bloom: 0.45, radius: 0.4, threshold: 1.3, ca: 0.002, vignette: 0.4, grain: 0.05 });
     const D = 46;
     let aspect = 1;
 
@@ -77,12 +77,12 @@ export default function SeaGL({ progress, reduced = false, className = '' }) {
         const rise = Math.min(1, p / 0.8);
         sky.uZenith.value.copy(NIGHT.zenith).lerp(DAWN.zenith, dawn);
         sky.uHorizon.value.copy(NIGHT.horizon).lerp(DAWN.horizon, dawn);
-        sky.uSunCol.value.setRGB(1, 0.5, 0.24).multiplyScalar(0.25 + dawn * 1.1);
+        sky.uSunCol.value.setRGB(1, 0.5, 0.24).multiplyScalar(0.2 + dawn * 0.6);
         sunDir.set(0.35, -0.025 + rise * 0.13, -1).normalize();
         sky.uSunDir.value.copy(sunDir);
         sun.position.copy(sunDir).multiplyScalar(100);
         sun.intensity = 2.5 * dawn;
-        hemi.intensity = 0.25 + dawn * 0.6;
+        hemi.intensity = 0.15 + dawn * 0.35;
         ocean.uniforms.uTime.value = t;
 
         // camera low on the water, pitched up so the horizon sits at 70%

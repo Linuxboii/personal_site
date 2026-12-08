@@ -110,6 +110,7 @@ html[data-mode='fun'][data-fun='slime'] body { background: #0d1326; }
   background: linear-gradient(180deg, var(--ink-0) 0%, #0b1122 60%, var(--ink-1) 100%);
 }
 .slm-cavegl { position: absolute; inset: 0; z-index: 0; }
+.slm-cavegl::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(4, 8, 16, 0.55) 0%, rgba(4, 8, 16, 0.25) 40%, transparent 62%); }
 .slm-cavegl[data-gl='on'] ~ .slm-cave__layer { display: none; }
 .slm-cave__layer { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; pointer-events: none; }
 .slm-cave__layer > span { position: absolute; bottom: 0; transform-origin: bottom center; }
