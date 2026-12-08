@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { braaam } from './fx.jsx';
 import TotemGL from './gl/TotemGL.jsx';
+import { FunSwitch } from './kit.jsx';
 
 /* Everything that makes fun mode feel like a film rather than a page:
    grain, a custom cursor, the opening title sequence, the level cut-cards,
@@ -225,6 +226,7 @@ export function Intro({ onDone }) {
           </button>
         </div>
         <p className="inc-intro__hint">Esc to skip · best with headphones</p>
+        <FunSwitch current="inception" className="inc-intro__switch" />
       </div>
     </div>
   );

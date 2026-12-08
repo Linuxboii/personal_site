@@ -156,3 +156,14 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .fun-tip__word, .fun-tip__word > span, .fun-toggle__ring, .fun-totem { animation: none !important; }
 }
+
+/* Fun-mode loading frame: shown while a cut's chunk downloads, so it lives
+   here and not in the lazy CSS. Each cut gets its own ground colour. */
+.fun-loading {
+  position: fixed; inset: 0; display: grid; place-items: center; background: #07080a; color: #9aa3ab;
+  font: 400 12px/1.4 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .08em; text-align: center; padding: 24px;
+  animation: fun-loading-in .6s ease-out both;
+}
+.fun-loading--slime { background: #0b1020; color: #8fc9ec; }
+.fun-loading--dexter { background: #0c0a0a; color: #b8aca2; }
+@keyframes fun-loading-in { from { opacity: 0; } to { opacity: 1; } }

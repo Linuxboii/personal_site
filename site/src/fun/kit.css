@@ -1,0 +1,45 @@
+/* Shared by the Slime and Dexter cuts (and the cut switch on every opening).
+   One easing curve for everything that enters; durations are 240 / 700 / 1200. */
+
+html.fun-locked, html.fun-locked body { overflow: hidden; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+:root { --fk-ease: cubic-bezier(.22, .8, .24, 1); }
+
+.fk-rv {
+  opacity: 0; transform: translate3d(0, 24px, 0);
+  transition: opacity .9s var(--fk-ease), transform 1.1s var(--fk-ease);
+  transition-delay: var(--fk-d, 0ms);
+}
+.fk-rv.is-on { opacity: 1; transform: none; }
+
+.fk-words__w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.fk-words__w > span {
+  display: inline-block; transform: translate3d(0, 105%, 0);
+  transition: transform 1s var(--fk-ease);
+}
+.fk-words.is-on .fk-words__w > span { transform: none; }
+
+/* ------------------------------------------------------------ CUT SWITCH */
+.fun-switch {
+  --fs-ink: #e9e6df; --fs-dim: rgba(233, 230, 223, .56); --fs-line: rgba(233, 230, 223, .16); --fs-hover: rgba(233, 230, 223, .06);
+  display: grid; gap: 12px; justify-items: center; margin-top: 32px; color: var(--fs-ink);
+}
+.fun-switch__now { margin: 0; font-size: 13px; letter-spacing: .02em; color: var(--fs-dim); }
+.fun-switch__now strong { color: var(--fs-ink); font-weight: 500; }
+.fun-switch__list { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.fun-switch__btn {
+  display: grid; gap: 2px; text-align: left; padding: 10px 16px; border-radius: 10px;
+  border: 1px solid var(--fs-line); background: transparent; color: var(--fs-ink); cursor: pointer;
+  transition: background-color .24s var(--fk-ease), border-color .24s var(--fk-ease), transform .24s var(--fk-ease);
+}
+.fun-switch__btn:hover { background: var(--fs-hover); border-color: var(--fs-dim); }
+.fun-switch__btn:active { transform: scale(.98); }
+.fun-switch__btn:focus-visible { outline: 2px solid var(--fs-ink); outline-offset: 2px; }
+.fun-switch__name { font-size: 14px; font-weight: 500; }
+.fun-switch__line { font-size: 12px; color: var(--fs-dim); }
+
+@media (prefers-reduced-motion: reduce) {
+  .fk-rv, .fk-words__w > span { transition: none; opacity: 1; transform: none; }
+}

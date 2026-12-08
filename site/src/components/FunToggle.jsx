@@ -32,7 +32,7 @@ export default function FunToggle() {
       <button
         type="button"
         aria-pressed={isFun}
-        aria-label={isFun ? 'Leave fun mode' : 'Enter fun mode: a dream-heist version of this site'}
+        aria-label={isFun ? 'Leave fun mode' : 'Enter fun mode: a story version of this site, in one of three cuts picked at random'}
         onClick={toggleFun}
         className="fun-toggle grid h-9 w-9 place-items-center rounded-full border border-line text-ink"
       >
@@ -45,7 +45,7 @@ export default function FunToggle() {
             <span key={i} style={{ '--i': i }}>{c === ' ' ? ' ' : c}</span>
           ))}
         </span>
-        <span className="fun-tip__sub">a dream-heist cut of this site</span>
+        <span className="fun-tip__sub">one of three cuts, at random</span>
       </span>
     </span>
   );

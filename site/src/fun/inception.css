@@ -116,6 +116,11 @@ html.inc-has-cursor .inc-intro button { cursor: pointer !important; }
 .inc-intro__sub { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 0; font: 400 10px/1 var(--f-mono); letter-spacing: .3em; text-transform: uppercase; color: var(--faint); animation: inc-fade 1.2s 3s both; }
 .inc-intro__sub span + span::before { content: '—'; margin: 0 .9em; opacity: .5; }
 .inc-intro__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 34px; animation: inc-fade 1.2s 3.4s both; }
+.inc-intro__switch { --fs-ink: var(--bone); animation: inc-fade 1s 4s both; }
+.inc-intro__switch .fun-switch__btn { border-radius: 2px; }
+.inc-intro__switch, .inc-intro__switch .fun-switch__btn { font-family: var(--f-body); }
+.inc-intro__switch .fun-switch__now { font: 400 10px/1 var(--f-mono); letter-spacing: .3em; text-transform: uppercase; }
+.inc-intro__switch .fun-switch__name { font: 500 15px/1.2 var(--f-display); letter-spacing: .14em; text-transform: uppercase; }
 .inc-intro__hint { margin-top: 24px; font: 400 10px/1 var(--f-mono); letter-spacing: .3em; text-transform: uppercase; color: rgba(233,230,223,.3); animation: inc-fade 1s 3.8s both; }
 @keyframes inc-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 

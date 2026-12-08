@@ -16,8 +16,18 @@ import Seo from './components/Seo.jsx';
 import MaxDecor from './components/MaxDecor.jsx';
 import { useMode } from './mode.js';
 
-// Fun mode is a whole separate scrollytelling site; only download it on request.
-const Inception = lazy(() => import('./fun/Inception.jsx'));
+// Fun mode is a whole separate scrollytelling site in three cuts; only the
+// cut being watched is downloaded.
+const CUTS = {
+  inception: lazy(() => import('./fun/Inception.jsx')),
+  slime: lazy(() => import('./fun/slime/Slime.jsx')),
+  dexter: lazy(() => import('./fun/dexter/Dexter.jsx')),
+};
+const LOADING = {
+  inception: 'Going under…',
+  slime: 'Notice. Reincarnation in progress…',
+  dexter: 'Tonight’s the night…',
+};
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -42,14 +52,15 @@ function AnimatedRoutes() {
 }
 
 export default function App() {
-  const { mode } = useMode();
+  const { mode, funTheme } = useMode();
 
   if (mode === 'fun') {
+    const Cut = CUTS[funTheme] || CUTS.inception;
     return (
       <>
         <Seo />
-        <Suspense fallback={<div className="inc-loading" aria-live="polite">Going under…</div>}>
-          <Inception />
+        <Suspense fallback={<div className={`fun-loading fun-loading--${funTheme}`} aria-live="polite">{LOADING[funTheme]}</div>}>
+          <Cut key={funTheme} />
         </Suspense>
         <FloatingActions />
         <ResumeSheet />
