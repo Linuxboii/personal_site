@@ -1,6 +1,7 @@
 import {
   Scene, OrthographicCamera, Group, Mesh, SphereGeometry, CylinderGeometry, MeshPhysicalMaterial,
-  MeshStandardMaterial, DirectionalLight, AmbientLight, PMREMGenerator, Vector3, Quaternion,
+  MeshStandardMaterial, DirectionalLight, AmbientLight, PMREMGenerator, Vector3, Quaternion, PlaneGeometry, ShadowMaterial,
+  BufferAttribute, Color, CapsuleGeometry,
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { useGL } from '../gl/useGL.js';
@@ -28,11 +29,30 @@ export default function Spatter3D({ stains, origin, progress, reduced }) {
     const camera = new OrthographicCamera(0, 1000, 0, -600, -2000, 2000);
     camera.position.set(0, 0, 1000);
 
+    renderer.shadowMap.enabled = true;
     scene.add(new AmbientLight(0xffffff, 0.35));
-    const key = new DirectionalLight(0xffffff, 2.4);
-    key.position.set(-300, 500, 800);
-    scene.add(key);
+    // a raking key from the upper left: strings and pins throw real shadows
+    const key = new DirectionalLight(0xfff6ea, 2.4);
+    key.position.set(150, 160, 900);
+    key.target.position.set(500, -300, 0);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    Object.assign(key.shadow.camera, { left: -750, right: 750, top: 750, bottom: -750, near: 10, far: 2500 });
+    key.shadow.bias = -0.0005;
+    key.shadow.radius = 4;
+    scene.add(key, key.target);
+    const wall = new Mesh(new PlaneGeometry(1400, 1000), new ShadowMaterial({ opacity: 0.22 }));
+    wall.position.set(500, -300, -4);
+    wall.receiveShadow = true;
+    scene.add(wall);
 
+    // drying blood: fresh red in the dome, oxidised brown at the thin rim
+    const bloodRim = new MeshPhysicalMaterial({
+      color: '#ffffff', vertexColors: true, roughness: 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06,
+      sheen: 0.4, sheenColor: '#a3141a', specularIntensity: 0.9,
+    });
+    const fresh = new Color('#64070c');
+    const dried = new Color('#2b0a07');
     const blood = new MeshPhysicalMaterial({
       color: '#5e070b', roughness: 0.32, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06,
       sheen: 0.4, sheenColor: '#a3141a', specularIntensity: 0.9,
@@ -60,7 +80,15 @@ export default function Spatter3D({ stains, origin, progress, reduced }) {
         pos.setXY(k, x * f, y * f);
       }
       geo.computeVertexNormals();
-      const body = new Mesh(geo, blood);
+      const cols = new Float32Array(pos.count * 3);
+      const c = new Color();
+      for (let k = 0; k < pos.count; k += 1) {
+        c.copy(dried).lerp(fresh, Math.min(1, Math.abs(pos.getZ(k)) * 2.2));
+        cols[k * 3] = c.r; cols[k * 3 + 1] = c.g; cols[k * 3 + 2] = c.b;
+      }
+      geo.setAttribute('color', new BufferAttribute(cols, 3));
+      const body = new Mesh(geo, bloodRim);
+      body.castShadow = true;
       const S = 1.6;
       body.scale.set(s.rx * S, s.ry * S, Math.min(s.rx, s.ry) * S * 0.5);
       body.rotation.z = -s.rad;
@@ -77,6 +105,14 @@ export default function Spatter3D({ stains, origin, progress, reduced }) {
         m.position.set(dx * d + (r() - 0.5) * 4, dy * d + (r() - 0.5) * 4, 0);
         sats.add(m);
       }
+      // big stains run: a drip pulled straight down by gravity
+      if (s.ry * S > 14 && r() < 0.8) {
+        const len = 18 + r() * 40;
+        const drip = new Mesh(new CapsuleGeometry(1, 1, 6, 12), blood);
+        drip.scale.set(2.2 + r(), len / 2, 1.4);
+        drip.position.set((r() - 0.5) * s.rx, -s.ry * S * 0.6 - len / 2, 0);
+        g.add(drip);
+      }
       g.add(body, sats);
       scene.add(g);
 
@@ -84,6 +120,7 @@ export default function Spatter3D({ stains, origin, progress, reduced }) {
       const to = new Vector3(origin.x - s.x, -(origin.y - s.y), 0);
       const len = to.length();
       const str = new Mesh(new CylinderGeometry(1.1, 1.1, 1, 8), wool);
+      str.castShadow = true;
       str.quaternion.copy(new Quaternion().setFromUnitVectors(UP, to.clone().normalize()));
       str.position.set(s.x, -s.y, 6);
       scene.add(str);
@@ -92,6 +129,7 @@ export default function Spatter3D({ stains, origin, progress, reduced }) {
 
     const head = new Mesh(new SphereGeometry(7, 24, 16), pin);
     head.position.set(origin.x, -origin.y, 10);
+    head.castShadow = true;
     scene.add(head);
 
     const n = items.length;
@@ -113,12 +151,12 @@ export default function Spatter3D({ stains, origin, progress, reduced }) {
       },
       dispose() {
         scene.traverse((o) => o.geometry?.dispose());
-        [blood, wool, pin].forEach((m) => m.dispose());
+        [blood, bloodRim, wool, pin].forEach((m) => m.dispose());
         env.dispose();
         pmrem.dispose();
       },
     };
   }, [stains, origin, reduced], { maxDpr: 2 });
 
-  return <canvas ref={canvasRef} className="dex-wall__gl" aria-hidden="true" />;
+  return <div ref={canvasRef} className="dex-wall__gl" aria-hidden="true" />;
 }

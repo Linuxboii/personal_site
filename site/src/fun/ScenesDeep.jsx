@@ -7,6 +7,8 @@ import { Skyline, rng } from './art.jsx';
 import { Label, LevelTag, Hand, useT } from './ScenesTop.jsx';
 import Hallway from './gl/Hallway.jsx';
 import TotemGL from './gl/TotemGL.jsx';
+import PeaksGL from './gl/PeaksGL.jsx';
+import LimboGL from './gl/LimboGL.jsx';
 import { useWake } from './cinema.jsx';
 import Room from './Room.jsx';
 
@@ -280,7 +282,7 @@ export function Hallway3() {
     return (
       <section id="inc-hall" ref={stackRef} className="inc-scene inc-hall inc-hall--stack" aria-label="The corridor — projects">
         <div className="inc-hall__bg" aria-hidden="true">
-          <Hallway progress={reduced ? null : p} />
+          <Hallway progress={p} reduced={reduced} />
         </div>
         <div className="inc-wrap">
           {intro}
@@ -391,6 +393,7 @@ export function Fortress3() {
       <Weather kind="snow" />
       <div className="inc-l3__fog" aria-hidden="true" />
       <div className="inc-l3__peaks" aria-hidden="true">
+        <PeaksGL still={reduced} className="inc-l3__gl" />
         <Peaks />
       </div>
       <div className="inc-wrap">
@@ -538,6 +541,9 @@ export function Limbo() {
     <section id="inc-limbo" ref={ref} className="inc-scene inc-limbo" aria-label="Limbo — contact">
       <div className="inc-limbo__sky" aria-hidden="true" />
       <div className="inc-limbo__sun" aria-hidden="true" />
+      <div className="inc-limbo__glwrap" aria-hidden="true">
+        <LimboGL progress={p} reduced={reduced} className="inc-limbo__gl" />
+      </div>
       <motion.div className="inc-limbo__cliff inc-limbo__cliff--l" style={{ y: cliffL, rotate: tiltL }} aria-hidden="true">
         <Skyline seed={41} width={700} height={620} crumble palette={LIMBO} lit="#e6d2ab" unlit="#4d6366" litChance={0.06} stroke="none" />
         <Crumble side="l" />

@@ -3,6 +3,7 @@ import { motion, useScroll, useTransform, useMotionValueEvent } from 'framer-mot
 import { profile, facts, services, skills, projects, education, training, achievements } from '../../data.js';
 import { useT, useMedia, Reveal, Words, FunSwitch } from '../kit.jsx';
 import SlimeGL from './SlimeGL.jsx';
+import CaveGL from './CaveGL.jsx';
 import { Crystal, DragonEye, PrisonSeal, Mask, Octagram, Herb, rng } from './art.jsx';
 
 /* The chapters of the Slime cut, in reading order. Each one carries the
@@ -85,6 +86,7 @@ export function Cave({ go, reduced }) {
   return (
     <section id="slm-cave" ref={ref} className={`slm-ch slm-cave ${reduced ? 'is-still' : ''}`} aria-label="The sealed cave — home">
       <div className="slm-cave__stage">
+        <CaveGL progress={p} reduced={reduced} />
         <motion.div className="slm-cave__layer slm-cave__layer--far" style={{ y: far }} aria-hidden="true">
           {crystals.filter((c) => !c.near).map((c, i) => (
             <span key={i} style={{ left: `${c.x}%` }}><Crystal h={c.h * 0.7} tilt={c.tilt} tone={c.tone} /></span>

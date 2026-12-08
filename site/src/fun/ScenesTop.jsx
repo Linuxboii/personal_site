@@ -2,9 +2,10 @@ import { useMemo, useRef } from 'react';
 import { motion, useScroll, useTransform, transform } from 'framer-motion';
 import { profile, facts, projects, services, education } from '../data.js';
 import { Chars, Pop, Flap, Weather, useDream } from './fx.jsx';
-import { Skyline, Maze, rng } from './art.jsx';
+import { Skyline, rng } from './art.jsx';
 import CityFold from './gl/CityFold.jsx';
 import TotemGL from './gl/TotemGL.jsx';
+import MazeGL from './gl/MazeGL.jsx';
 
 const featured = projects.filter((p) => p.featured);
 
@@ -60,7 +61,7 @@ export function Reality() {
   return (
     <section id="inc-real" ref={ref} className={`inc-scene inc-real ${reduced ? 'is-still' : ''}`} aria-label="Reality — home">
       <div className="inc-real__stage">
-        <CityFold progress={reduced ? null : p} className="inc-real__gl" />
+        <CityFold progress={p} reduced={reduced} className="inc-real__gl" />
         <div className="inc-real__scrim" aria-hidden="true" />
 
         <motion.div className="inc-real__copy" style={{ opacity: copyOp, y: copyY }}>
@@ -88,7 +89,7 @@ export function Reality() {
         </motion.div>
 
         <motion.div className="inc-real__totem" style={{ opacity: copyOp }}>
-          <TotemGL />
+          <TotemGL still={reduced} />
           <p className="inc-real__totem-note">
             <span>Totem</span>
             <span>Still spinning</span>
@@ -330,9 +331,6 @@ export function Dive() {
   const { reduced } = useDream();
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] });
 
-  const draw = useT(reduced, p, [0.02, 0.45], [1, 0], 0);
-  const scale = useT(reduced, p, [0.45, 1], [0.8, 14], 1);
-  const rot = useT(reduced, p, [0, 1], [0, 120], 0);
   const n3 = useT(reduced, p, [0.02, 0.06, 0.13, 0.16], [0, 1, 1, 0], 0);
   const n2 = useT(reduced, p, [0.16, 0.2, 0.27, 0.3], [0, 1, 1, 0], 0);
   const n1 = useT(reduced, p, [0.3, 0.34, 0.41, 0.44], [0, 1, 1, 0], 0);
@@ -344,9 +342,7 @@ export function Dive() {
   return (
     <section ref={ref} className={`inc-dive ${reduced ? 'is-still' : ''}`} aria-label="Going under">
       <div className="inc-dive__stage">
-        <motion.div className="inc-dive__maze" style={{ scale, rotate: rot, '--draw': draw }} aria-hidden="true">
-          <Maze rings={14} seed={5} stroke="#b9c6d0" />
-        </motion.div>
+        <MazeGL progress={p} reduced={reduced} className="inc-dive__gl" />
         <motion.div className="inc-dive__glow" style={{ opacity: ls }} aria-hidden="true" />
         <div className="inc-dive__captions">
           <motion.span className="inc-dive__num" style={{ opacity: n3 }} aria-hidden="true">3</motion.span>

@@ -3,7 +3,9 @@ import { motion, useScroll, useTransform, useMotionValueEvent } from 'framer-mot
 import { profile, facts, services, skills, projects, education, training, achievements } from '../../data.js';
 import { useT, useMedia, Reveal, Words, FunSwitch } from '../kit.jsx';
 import Spatter3D from './Spatter3D.jsx';
-import { Drop, Splat, OrangeHalf, Slide, Boat, Donut, rng } from './art.jsx';
+import SeaGL from './SeaGL.jsx';
+import { DonutPhoto } from './props3d.jsx';
+import { Drop, Splat, OrangeHalf, Slide, Boat, rng } from './art.jsx';
 
 /* The chapters of the Dexter cut, in reading order. Every fact from the
    minimalist site is here; the story is only the arrangement.
@@ -416,6 +418,7 @@ export function SliceOfLife({ reduced }) {
     <section id="dex-boat" className={`dex-ch dex-boatch ${reduced ? 'is-still' : ''}`} aria-label="Slice of Life — highlights and training">
       <div ref={ref} className="dex-boat__track">
         <div className="dex-sea">
+          <SeaGL progress={p} reduced={reduced} />
           <motion.div className="dex-sea__dawn" style={{ opacity: dawn }} aria-hidden="true" />
           <motion.span className="dex-sea__sun" style={{ y: sun }} aria-hidden="true" />
           <span className="dex-sea__water" aria-hidden="true" />
@@ -479,7 +482,7 @@ export function Donuts({ reduced }) {
             {items.map((it, i) => {
               const inner = (
                 <>
-                  <Donut glaze={it.glaze} sprinkles={!it.plain} seed={i + 4} />
+                  <DonutPhoto glaze={it.glaze} sprinkles={!it.plain} seed={i + 4} />
                   <span className="dex-dbox__k">{it.k}</span>
                   <span className="dex-dbox__v">{it.v}</span>
                 </>

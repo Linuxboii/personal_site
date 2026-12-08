@@ -1,87 +1,97 @@
 import {
-  CanvasTexture, CircleGeometry, Group, LatheGeometry, Mesh, MeshBasicMaterial, MeshMatcapMaterial,
-  PerspectiveCamera, Scene, SRGBColorSpace, Vector2,
+  CanvasTexture, CircleGeometry, DirectionalLight, Group, LatheGeometry, Mesh, MeshBasicMaterial,
+  MeshPhysicalMaterial, PerspectiveCamera, PlaneGeometry, PointLight, Scene, ShadowMaterial, Vector2,
 } from 'three';
 import { useGL } from './useGL.js';
+import { disposeScene, noiseTex, studioEnv } from './real.js';
 
-/* A brushed-steel spinning top, turned on a lathe. Matcap shading from a
-   canvas-painted sphere, so it reads as polished metal with no lights.
-   mode 'spin'  — spins forever, precessing gently.
+/* The totem: a machined steel top, turned on a lathe.
+   Metalness 1 with anisotropic, lathe-direction brushing, so the highlight
+   stretches around the body the way it does on real turned steel; a noisy
+   roughness map breaks it up so you can see it spin. A studio environment
+   gives it something to reflect, a warm practical behind it gives a rim,
+   and it casts a real shadow on an invisible floor.
+   mode 'spin'   — spins forever, precessing gently.
    mode 'ending' — spins, then the wobble grows on a 10s loop (the CSS
                    cut-to-black is timed to the same loop). */
 
-function matcap() {
-  const c = document.createElement('canvas');
-  c.width = c.height = 256;
-  const g = c.getContext('2d');
-  const grd = g.createRadialGradient(90, 80, 10, 128, 128, 128);
-  grd.addColorStop(0, '#ffffff');
-  grd.addColorStop(0.18, '#e4ebf2');
-  grd.addColorStop(0.45, '#8e9cab');
-  grd.addColorStop(0.75, '#3b4552');
-  grd.addColorStop(1, '#0c1016');
-  g.fillStyle = grd;
-  g.fillRect(0, 0, 256, 256);
-  // warm rim from the room
-  const rim = g.createRadialGradient(128, 128, 96, 128, 128, 128);
-  rim.addColorStop(0, 'rgba(255,170,80,0)');
-  rim.addColorStop(1, 'rgba(255,170,80,.55)');
-  g.fillStyle = rim;
-  g.fillRect(0, 0, 256, 256);
-  // brushed rings
-  g.globalAlpha = 0.08;
-  for (let r = 10; r < 128; r += 5) {
-    g.strokeStyle = r % 10 ? '#000' : '#fff';
-    g.beginPath();
-    g.arc(128, 128, r, 0, Math.PI * 2);
-    g.stroke();
-  }
-  const t = new CanvasTexture(c);
-  t.colorSpace = SRGBColorSpace;
-  return t;
-}
-
-function shadowTex() {
+function contactTex() {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
   const g = c.getContext('2d');
-  const grd = g.createRadialGradient(64, 64, 4, 64, 64, 64);
-  grd.addColorStop(0, 'rgba(0,0,0,.65)');
+  const grd = g.createRadialGradient(64, 64, 2, 64, 64, 64);
+  grd.addColorStop(0, 'rgba(0,0,0,.85)');
+  grd.addColorStop(0.35, 'rgba(0,0,0,.25)');
   grd.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = grd;
   g.fillRect(0, 0, 128, 128);
   return new CanvasTexture(c);
 }
 
-export default function TotemGL({ mode = 'spin', className = '' }) {
+const PROFILE = [
+  [0.0, 0.0], [0.03, 0.012], [0.08, 0.05], [0.3, 0.32], [0.55, 0.62], [0.78, 0.92], [0.9, 1.1], [0.96, 1.2],
+  [0.975, 1.26], [0.95, 1.33], [0.8, 1.385], [0.45, 1.42], [0.2, 1.45], [0.155, 1.5], [0.15, 1.6], [0.15, 2.18],
+  [0.175, 2.21], [0.18, 2.26], [0.16, 2.31], [0.08, 2.335], [0.0, 2.34],
+];
+
+export default function TotemGL({ mode = 'spin', className = '', still = false }) {
   const ref = useGL((renderer) => {
+    renderer.shadowMap.enabled = true;
+    renderer.toneMappingExposure = 1.05;
     const scene = new Scene();
+    const env = studioEnv(renderer, 0.02);
+    scene.environment = env;
+
     const camera = new PerspectiveCamera(30, 1, 0.1, 50);
     camera.position.set(0, 2.6, 7.2);
     camera.lookAt(0, 0.95, 0);
 
-    const pts = [
-      [0.0, 0.0], [0.08, 0.05], [0.3, 0.32], [0.55, 0.62], [0.78, 0.92], [0.92, 1.12], [0.97, 1.24],
-      [0.95, 1.32], [0.8, 1.38], [0.45, 1.42], [0.2, 1.45], [0.15, 1.5], [0.15, 2.2], [0.19, 2.25],
-      [0.17, 2.32], [0.0, 2.34],
-    ].map(([r, y]) => new Vector2(r, y));
-    const mat = new MeshMatcapMaterial({ matcap: matcap() });
-    const body = new Mesh(new LatheGeometry(pts, 64), mat);
+    const rough = noiseTex(256, { cells: 4, octaves: 5, seed: 9, lo: 0.12, hi: 0.42 });
+    rough.repeat.set(6, 2);
+    const steel = new MeshPhysicalMaterial({
+      color: '#c4c9cf', metalness: 1, roughness: 1, roughnessMap: rough,
+      anisotropy: 0.75, anisotropyRotation: Math.PI / 2, clearcoat: 0.25, clearcoatRoughness: 0.2, envMapIntensity: 1.15,
+    });
+    const body = new Mesh(new LatheGeometry(PROFILE.map(([r, y]) => new Vector2(r, y)), 96), steel);
+    body.castShadow = true;
 
-    // engraved rings, slightly darker
-    const ringMat = new MeshMatcapMaterial({ matcap: mat.matcap, color: 0x8a96a3 });
-    const ring = new Mesh(new LatheGeometry([new Vector2(0.86, 1.0), new Vector2(0.9, 1.04), new Vector2(0.94, 1.1)], 64), ringMat);
-
+    // two engraved grooves, darker and rougher
+    const grooveMat = new MeshPhysicalMaterial({ color: '#6c737b', metalness: 1, roughness: 0.55 });
+    const groove = (y, r) => {
+      const g = new Mesh(new LatheGeometry([new Vector2(r + 0.004, y - 0.02), new Vector2(r - 0.012, y), new Vector2(r + 0.004, y + 0.02)], 96), grooveMat);
+      return g;
+    };
     const spin = new Group();
-    spin.add(body, ring);
+    spin.add(body, groove(1.0, 0.862), groove(1.18, 0.952));
     const tilt = new Group();
     tilt.add(spin);
     scene.add(tilt);
 
-    const shadow = new Mesh(new CircleGeometry(1.1, 32), new MeshBasicMaterial({ map: shadowTex(), transparent: true, depthWrite: false }));
-    shadow.rotation.x = -Math.PI / 2;
-    shadow.position.y = 0.002;
-    scene.add(shadow);
+    const key = new DirectionalLight('#fff4e6', 2.2);
+    key.position.set(-2.4, 6, 3);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.camera.left = -2;
+    key.shadow.camera.right = 2;
+    key.shadow.camera.top = 2;
+    key.shadow.camera.bottom = -2;
+    key.shadow.camera.near = 1;
+    key.shadow.camera.far = 14;
+    key.shadow.radius = 6;
+    key.shadow.bias = -0.0004;
+    scene.add(key);
+    const rim = new PointLight('#ffb26b', 18, 9, 2);
+    rim.position.set(2.2, 2.4, -2.6);
+    scene.add(rim);
+
+    const floor = new Mesh(new PlaneGeometry(8, 8), new ShadowMaterial({ opacity: 0.38 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+    const contact = new Mesh(new CircleGeometry(0.5, 32), new MeshBasicMaterial({ map: contactTex(), transparent: true, depthWrite: false }));
+    contact.rotation.x = -Math.PI / 2;
+    contact.position.y = 0.003;
+    scene.add(contact);
 
     let start = 0;
     return {
@@ -98,19 +108,15 @@ export default function TotemGL({ mode = 'spin', className = '' }) {
         tilt.rotation.z = Math.sin(t * 3.1) * wob;
         tilt.rotation.x = Math.cos(t * 3.1) * wob;
         tilt.position.x = Math.sin(t * 0.9) * 0.08;
-        shadow.position.x = tilt.position.x + tilt.rotation.z * -0.4;
-        shadow.scale.setScalar(1 + wob * 0.6);
+        contact.position.x = tilt.position.x;
+        contact.scale.setScalar(1 + wob * 0.8);
         renderer.render(scene, camera);
       },
       dispose() {
-        scene.traverse((o) => {
-          o.geometry?.dispose();
-          o.material?.map?.dispose();
-          o.material?.dispose?.();
-        });
-        mat.matcap.dispose();
+        disposeScene(scene);
+        env.dispose();
       },
     };
-  }, [mode]);
-  return <canvas ref={ref} className={`inc-gl inc-totemgl ${className}`} aria-hidden="true" />;
+  }, [mode], { maxDpr: 2, still });
+  return <div ref={ref} className={`inc-gl inc-totemgl ${className}`} aria-hidden="true" />;
 }

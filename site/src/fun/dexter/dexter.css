@@ -248,6 +248,9 @@ html[data-mode='fun'][data-fun='dexter'] body { background: #100e0e; }
 /* ------------------------------------------------------------------- BOAT */
 .dex-boat__track { height: 260vh; }
 .dex-sea { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--k0); }
+.dex-seagl { position: absolute; inset: 0; z-index: 0; }
+.dex-seagl[data-gl='on'] ~ :is(.dex-sea__dawn, .dex-sea__sun, .dex-sea__water) { display: none; }
+.dex-seagl[data-gl='on'] ~ .dex-sea__boat svg { visibility: hidden; }
 .dex-sea__dawn { position: absolute; inset: 0; background: linear-gradient(180deg, #0a0909 0%, #1d1312 40%, #4a2a20 66%, #6a3a26 70%); }
 .dex-sea__sun { position: absolute; left: 64%; top: calc(70% - 60px); width: 120px; height: 120px; border-radius: 50%; background: #c8552c; }
 .dex-sea__water { position: absolute; left: 0; right: 0; top: 70%; bottom: 0; background: linear-gradient(180deg, #120f0f, var(--k0)); border-top: 1px solid rgba(239, 233, 225, .12); }
