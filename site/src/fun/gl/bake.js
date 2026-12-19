@@ -56,23 +56,42 @@ function pump() {
     const job = queue.shift();
     if (!job) { running = false; return; }
     clearTimeout(releaseTimer);
-    let url = null;
+    const finish = (url) => {
+      job.resolve(url);
+      running = false;
+      if (queue.length) pump();
+      else releaseTimer = setTimeout(release, 1500);
+    };
+    let shot = null;
+    let r = null;
     try {
-      const r = getRenderer();
+      r = getRenderer();
       r.setPixelRatio(1);
       r.setSize(job.w, job.h, false);
-      const shot = job.build(r);
-      r.render(shot.scene, shot.camera);
-      url = r.domElement.toDataURL('image/png');
-      shot.dispose?.();
-      disposeScene(shot.scene);
+      shot = job.build(r);
     } catch (err) {
       console.warn('[fun-bake]', err);
+      finish(null);
+      return;
     }
-    job.resolve(url);
-    running = false;
-    if (queue.length) pump();
-    else releaseTimer = setTimeout(release, 1500);
+    // Compile off the main thread first (KHR_parallel_shader_compile), then
+    // shoot in a later idle slot: a first draw would otherwise block on the
+    // driver for every new material.
+    const shootNow = () => idle(() => {
+      let url = null;
+      try {
+        r.render(shot.scene, shot.camera);
+        url = r.domElement.toDataURL('image/png');
+        shot.dispose?.();
+        disposeScene(shot.scene);
+      } catch (err) {
+        console.warn('[fun-bake]', err);
+      }
+      finish(url);
+    });
+    let warm = null;
+    try { warm = r.compileAsync(shot.scene, shot.camera); } catch { /* render compiles */ }
+    if (warm?.then) warm.then(shootNow, shootNow); else shootNow();
   });
 }
 
