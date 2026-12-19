@@ -83,11 +83,25 @@ export function createPost(renderer, scene, camera, opts = {}) {
     bloom = 0.7, radius = 0.55, threshold = 1.1, ca = 0.0025, vignette = 0.4, grain = 0.05,
   } = opts;
   const lite = isLite();
-  const rt = new WebGLRenderTarget(2, 2, { type: HalfFloatType, samples: lite ? 0 : 4 });
+  // Half-float targets are only renderable with a colour-buffer-float
+  // extension. Without one the framebuffer is incomplete and the whole set
+  // comes out black, so fall back to 8-bit (and no MSAA, which needs WebGL2).
+  const ext = renderer.extensions;
+  const gl2 = renderer.capabilities.isWebGL2;
+  const floatOK = gl2
+    ? ext.has('EXT_color_buffer_float') || ext.has('EXT_color_buffer_half_float')
+    : ext.has('EXT_color_buffer_half_float') && ext.has('OES_texture_half_float');
+  const rt = new WebGLRenderTarget(2, 2, {
+    type: floatOK ? HalfFloatType : UnsignedByteType,
+    samples: lite || !gl2 ? 0 : 4,
+  });
+  // An 8-bit linear buffer crushes the shadows; store sRGB-encoded instead
+  // (decoded back to linear for free on read).
+  if (!floatOK && gl2) rt.texture.colorSpace = SRGBColorSpace;
   const composer = new EffectComposer(renderer, rt);
   composer.addPass(new RenderPass(scene, camera));
   let bloomPass = null;
-  if (!lite && bloom > 0) {
+  if (!lite && floatOK && bloom > 0) {
     bloomPass = new UnrealBloomPass(new Vector2(256, 256), bloom, radius, threshold);
     composer.addPass(bloomPass);
   }
@@ -97,13 +111,21 @@ export function createPost(renderer, scene, camera, opts = {}) {
   lens.uniforms.uVig.value = vignette;
   lens.uniforms.uGrain.value = grain;
   composer.addPass(lens);
-  const onLite = () => { if (bloomPass) bloomPass.enabled = false; };
+  let liteNow = lite;
+  let bloomWanted = true;
+  const onLite = () => { liteNow = true; if (bloomPass) bloomPass.enabled = false; };
   window.addEventListener('inc-lite', onLite);
-
   return {
     composer,
     bloom: bloomPass,
     lens: lens.uniforms,
+    /* Per-shot bloom for sets that cut between dark and day-lit scenes:
+       never turns it back on once the device has gone lite. */
+    setBloom(on) {
+      if (!bloomPass || on === bloomWanted) return;
+      bloomWanted = on;
+      bloomPass.enabled = on && !liteNow;
+    },
     setSize(w, h) {
       composer.setPixelRatio(renderer.getPixelRatio());
       composer.setSize(w, h);
@@ -155,8 +177,25 @@ function mulberry(seed) {
   };
 }
 
-/* Tiling fbm height field in [0,1]. `cells` is the base lattice period. */
+/* Tiling fbm height field in [0,1]. `cells` is the base lattice period.
+   Deterministic, so each one is computed once per page and shared: set
+   pieces are torn down and rebuilt as you scroll, and this is the slowest
+   part of building one. Callers only read the result. */
+const fields = new Map();
 export function heightField(size = 256, { cells = 8, octaves = 5, seed = 1, ridged = false } = {}) {
+  const key = `${size}:${cells}:${octaves}:${seed}:${ridged ? 1 : 0}`;
+  let f = fields.get(key);
+  if (!f) { f = buildField(size, cells, octaves, seed, ridged); fields.set(key, f); }
+  return f;
+}
+const texBytes = new Map();
+function cachedBytes(key, make) {
+  let b = texBytes.get(key);
+  if (!b) { b = make(); texBytes.set(key, b); }
+  return b;
+}
+
+function buildField(size, cells, octaves, seed, ridged) {
   const out = new Float32Array(size * size);
   const r = mulberry(seed);
   const lattices = [];
@@ -219,19 +258,28 @@ function dataTex(bytes, size, srgb) {
 export function noiseTex(size = 256, opts = {}) {
   const { lo = 0, hi = 1 } = opts;
   const h = heightField(size, opts);
-  const b = new Uint8Array(size * size * 4);
-  for (let i = 0; i < h.length; i += 1) {
-    const v = Math.round((lo + (hi - lo) * h[i]) * 255);
-    b[i * 4] = v; b[i * 4 + 1] = v; b[i * 4 + 2] = v; b[i * 4 + 3] = 255;
+  const b = cachedBytes(`n:${lo}:${hi}`, () => new WeakMap()); // per field
+  let bytes = b.get(h);
+  if (!bytes) {
+    bytes = new Uint8Array(size * size * 4);
+    for (let i = 0; i < h.length; i += 1) {
+      const v = Math.round((lo + (hi - lo) * h[i]) * 255);
+      bytes[i * 4] = v; bytes[i * 4 + 1] = v; bytes[i * 4 + 2] = v; bytes[i * 4 + 3] = 255;
+    }
+    b.set(h, bytes);
   }
-  return dataTex(b, size, false);
+  return dataTex(bytes, size, false);
 }
 
 /* Tangent-space normal map from the same kind of field. */
 export function normalTex(size = 256, opts = {}) {
   const { strength = 2 } = opts;
   const h = heightField(size, opts);
+  const memo = cachedBytes(`nm:${strength}`, () => new WeakMap());
+  const hit = memo.get(h);
+  if (hit) return dataTex(hit, size, false);
   const b = new Uint8Array(size * size * 4);
+  memo.set(h, b);
   const at = (x, y) => h[((y + size) % size) * size + ((x + size) % size)];
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {

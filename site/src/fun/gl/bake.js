@@ -21,7 +21,7 @@ const idle = (fn) => (window.requestIdleCallback ? window.requestIdleCallback(fn
 function getRenderer() {
   if (renderer) return renderer;
   const canvas = document.createElement('canvas');
-  renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true });
+  renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, premultipliedAlpha: false, stencil: false, preserveDrawingBuffer: true });
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;

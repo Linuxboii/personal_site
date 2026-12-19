@@ -131,6 +131,6 @@ export default function CaveGL({ progress, reduced = false, className = '' }) {
         disposeScene(scene);
       },
     };
-  }, [], { maxDpr: 1.25, still: reduced });
+  }, [], { maxDpr: 1.25, still: reduced, antialias: false });
   return <div ref={ref} className={`slm-cavegl ${className}`} aria-hidden="true" />;
 }

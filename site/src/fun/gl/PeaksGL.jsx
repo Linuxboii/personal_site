@@ -155,6 +155,6 @@ export default function PeaksGL({ still = false, className = '' }) {
         disposeScene(scene);
       },
     };
-  }, [], { maxDpr: 1.25, still });
+  }, [], { maxDpr: 1.25, still, antialias: false });
   return <div ref={ref} className={`inc-gl ${className}`} aria-hidden="true" />;
 }

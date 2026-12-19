@@ -308,11 +308,16 @@ function floss() {
   const A = new Vector3(0.6, 0.5, 0);
   const B = new Vector3(9.5, 4.6, -0.8);
   const strandMat = new MeshPhysicalMaterial({ color: '#3f9c86', roughness: 0.35, sheen: 0.6, sheenColor: '#bff0e0', clearcoat: 0.4 });
-  const strand = new Mesh(new TubeGeometry(new CatmullRomCurve3([A, B]), 8, 0.013, 6), strandMat);
+  const pts = Array.from({ length: 48 }, (_, i) => new Vector3().lerpVectors(A, B, i / 47));
+  const curve = new CatmullRomCurve3(pts);
+  // One buffer, rewritten as the strand tightens: no new geometry (and no
+  // new GPU buffers) per scroll frame.
+  const strand = new Mesh(new TubeGeometry(curve, 160, 0.024, 8), strandMat);
+  strand.geometry.attributes.position.setUsage(35048); // DynamicDrawUsage
+  strand.geometry.attributes.normal.setUsage(35048);
   strand.castShadow = true;
   g.add(strand);
   let lastK = -1;
-  const pts = Array.from({ length: 48 }, () => new Vector3());
 
   return {
     group: g,
@@ -328,8 +333,16 @@ function floss() {
         v.z += slack * Math.sin(u * 9 + t * 0.2) * 0.25 * u * (1 - u) * 4;
         v.y = Math.max(0.014, v.y);
       });
-      strand.geometry.dispose();
-      strand.geometry = new TubeGeometry(new CatmullRomCurve3(pts), 160, 0.024, 8);
+      curve.points = pts;
+      curve.updateArcLengths?.();
+      const next = new TubeGeometry(curve, 160, 0.024, 8);
+      const geo = strand.geometry;
+      geo.attributes.position.array.set(next.attributes.position.array);
+      geo.attributes.normal.array.set(next.attributes.normal.array);
+      geo.attributes.position.needsUpdate = true;
+      geo.attributes.normal.needsUpdate = true;
+      geo.computeBoundingSphere();
+      next.dispose();
     },
   };
 }
@@ -482,6 +495,16 @@ export default function ColdOpenGL({ progress, reduced = false, className = '' }
       camera.updateProjectionMatrix();
     };
 
+    // Link every shot's shaders now, while the set is still off screen or
+    // behind the opening, instead of on the frame each shot first cuts in.
+    // (frame() resets all of this state every time it runs.)
+    try {
+      [hero, splash.group, fruit.group, thread.group, exit.group, counter, bench].forEach((o) => { o.visible = true; });
+      scene.environment = dayEnv;
+      scene.fog = fogDay;
+      renderer.compile(scene, camera);
+    } catch { /* first render compiles instead */ }
+
     const keyAt = (x, y, z) => {
       key.target.position.set(x, y, z);
       key.position.set(x - 3, y + 7, z + 3.5);
@@ -520,6 +543,15 @@ export default function ColdOpenGL({ progress, reduced = false, className = '' }
         fruit.group.visible = shot === 2;
         thread.group.visible = shot === 3;
         exit.group.visible = shot === 4;
+        // Bloom is for the hero's light box only. The day shots have no
+        // emitters, and their bone counter is lit well past the threshold,
+        // so bloom there just washes the blood and the orange out to white.
+        post.setBloom(shot === 0);
+        // A shadow map is drawn for every shadow-casting light, lit or not:
+        // only refresh the one that is on (the others contribute nothing).
+        lamp.shadow.autoUpdate = shot === 0;
+        key.shadow.autoUpdate = shot > 0 && shot < 4;
+        exit.sun.shadow.autoUpdate = shot === 4;
         lamp.intensity = shot === 0 ? 260 : 0;
         key.intensity = shot > 0 && shot < 4 ? 2.4 : 0;
         hemi.intensity = shot === 0 ? 0.02 : shot === 4 ? 0.35 : 0.6;
@@ -566,6 +598,6 @@ export default function ColdOpenGL({ progress, reduced = false, className = '' }
         disposeScene(scene);
       },
     };
-  }, [], { maxDpr: 1.5, still: reduced });
+  }, [], { maxDpr: 1.5, still: reduced, antialias: false });
   return <div ref={ref} className={`dex-opengl ${className}`} aria-hidden="true" />;
 }

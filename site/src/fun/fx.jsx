@@ -157,6 +157,11 @@ export function Weather({ kind = 'rain' }) {
       z: 0.4 + Math.random() * 0.9,
       s: Math.random() * Math.PI * 2,
     }));
+    // per-particle constants, worked out once instead of every frame
+    for (const p of ps) {
+      p.r = 0.6 + 1.9 * p.z * p.z;
+      p.fill = `rgba(255,255,255,${(0.25 + 0.55 * p.z).toFixed(2)})`;
+    }
 
     const tick = () => {
       ctx.clearRect(0, 0, w, h);
@@ -177,10 +182,9 @@ export function Weather({ kind = 'rain' }) {
         }
       } else {
         for (const p of ps) {
-          const r = 0.6 + 1.9 * p.z * p.z;
-          ctx.fillStyle = `rgba(255,255,255,${(0.25 + 0.55 * p.z).toFixed(2)})`;
+          ctx.fillStyle = p.fill;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
           ctx.fill();
           if (!reduced) {
             p.s += 0.02;

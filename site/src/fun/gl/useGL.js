@@ -50,6 +50,11 @@ function sample(ms) {
   if (samples[45] > 22) goLite();
 }
 
+/* '150% 0px' → '300% 0px': the tear-down margin, twice the build margin. */
+function far(margin) {
+  return margin.replace(/(-?\d*\.?\d+)%/g, (_, n) => `${Math.max(Number(n) * 2, Number(n) + 100)}%`);
+}
+
 export function useGL(setup, deps = [], { maxDpr = 1.5, antialias = true, still = false, alpha = true, near = '150% 0px' } = {}) {
   const hostRef = useRef(null);
 
@@ -125,7 +130,7 @@ export function useGL(setup, deps = [], { maxDpr = 1.5, antialias = true, still 
       canvas.style.height = '100%';
       host.appendChild(canvas);
       try {
-        renderer = new WebGLRenderer({ canvas, antialias: antialias && !isLite(), alpha, powerPreference: 'high-performance' });
+        renderer = new WebGLRenderer({ canvas, antialias: antialias && !isLite(), alpha, stencil: false, powerPreference: 'high-performance' });
       } catch {
         canvas.remove();
         canvas = null;
@@ -183,14 +188,20 @@ export function useGL(setup, deps = [], { maxDpr = 1.5, antialias = true, still 
     };
     window.addEventListener('inc-lite', onLite);
 
+    // Build within `near`, tear down only once twice as far away: a set you
+    // scroll just past and back to is not rebuilt (textures, shaders) on
+    // every crossing, which is where the jank on slower phones came from.
     const nearIO = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) create();
-      else {
+    }, { rootMargin: near });
+    nearIO.observe(host);
+    const farIO = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting && renderer) {
         destroy();
         host.dataset.gl = 'off';
       }
-    }, { rootMargin: near });
-    nearIO.observe(host);
+    }, { rootMargin: far(near) });
+    farIO.observe(host);
 
     const seeIO = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
@@ -204,6 +215,7 @@ export function useGL(setup, deps = [], { maxDpr = 1.5, antialias = true, still 
     return () => {
       window.removeEventListener('inc-lite', onLite);
       nearIO.disconnect();
+      farIO.disconnect();
       seeIO.disconnect();
       destroy();
     };

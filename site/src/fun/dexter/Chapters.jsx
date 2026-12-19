@@ -45,8 +45,11 @@ export function ColdOpen({ go, reduced }) {
   const copyY = useT(reduced, p, [0, 0.15], [0, -40], 0);
   const day = useT(reduced, p, [0.13, 0.17, 0.84, 0.88], [0, 1, 1, 0], 0);
   // The HUD flips to ink while the bright morning shots are on screen.
+  // Only touch <html> when the answer changes, not on every scroll frame.
+  const dayOn = useRef(null);
   useMotionValueEvent(p, 'change', (v) => {
-    document.documentElement.classList.toggle('dex-day', !reduced && v > 0.15 && v < 0.86);
+    const on = !reduced && v > 0.15 && v < 0.86;
+    if (on !== dayOn.current) { dayOn.current = on; document.documentElement.classList.toggle('dex-day', on); }
   });
   useEffect(() => () => document.documentElement.classList.remove('dex-day'), []);
 
@@ -283,8 +286,10 @@ export function Spatter({ reduced }) {
   const labelsO = useT(reduced, p, [0.1, 0.2], [0, 1], 1);
   const head = useT(reduced, p, [0, 0.06, 0.66, 0.72], [1, 1, 1, 0], 0);
   const verdict = useT(reduced, p, [0.72, 0.8], [0, 1], 1);
+  const dayOn = useRef(null);
   useMotionValueEvent(p, 'change', (v) => {
-    document.documentElement.classList.toggle('dex-day', !reduced && v > 0.001 && v < 0.999);
+    const on = !reduced && v > 0.001 && v < 0.999;
+    if (on !== dayOn.current) { dayOn.current = on; document.documentElement.classList.toggle('dex-day', on); }
   });
   useEffect(() => {
     if (reduced) document.documentElement.classList.remove('dex-day');

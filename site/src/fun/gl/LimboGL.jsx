@@ -127,6 +127,6 @@ export default function LimboGL({ progress, reduced = false, className = '' }) {
         disposeScene(scene);
       },
     };
-  }, [], { maxDpr: 1.25, still: reduced });
+  }, [], { maxDpr: 1.25, still: reduced, antialias: false });
   return <div ref={ref} className={`inc-gl ${className}`} aria-hidden="true" />;
 }
