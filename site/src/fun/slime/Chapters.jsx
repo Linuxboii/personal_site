@@ -229,11 +229,14 @@ export function Naming({ reduced: r }) {
   const ref = useRef(null);
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] });
   const mana = useT(reduced, p, [0.1, 0.8], [1, 0.08], 0.08);
-  const [pct, setPct] = useState(100);
+  // The readout ticks with scroll: write it straight into the DOM rather
+  // than re-rendering the whole stage (every card in it) at each percent.
+  const pctRef = useRef(null);
   useMotionValueEvent(p, 'change', (v) => {
-    if (reduced) return;
+    if (reduced || !pctRef.current) return;
     const m = Math.max(0.08, Math.min(1, 1 - ((v - 0.1) / 0.7) * 0.92));
-    setPct(Math.round(m * 100));
+    const t = `${Math.round(m * 100)}%`;
+    if (pctRef.current.textContent !== t) pctRef.current.textContent = t;
   });
   const sleep = useT(reduced, p, [0.8, 0.86], [0, 1], 1);
 
@@ -250,7 +253,7 @@ export function Naming({ reduced: r }) {
             <div className="slm-mana" hidden={reduced}>
               <span className="slm-mana__k">Magicules</span>
               <span className="slm-mana__bar" aria-hidden="true"><motion.i style={{ scaleX: mana }} /></span>
-              <span className="slm-mana__v">{pct}%</span>
+              <span className="slm-mana__v" ref={pctRef}>100%</span>
             </div>
             <motion.div style={{ opacity: sleep }}>
               <Sage kind="Warning" className="slm-naming__sleep">Magicules low. Entering low-power sleep. Rigurd will keep watch.</Sage>

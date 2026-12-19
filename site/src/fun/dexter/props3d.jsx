@@ -2,8 +2,8 @@ import {
   BoxGeometry, EdgesGeometry, LineBasicMaterial, LineSegments, CanvasTexture, CapsuleGeometry, Color, CylinderGeometry, DirectionalLight, MeshStandardMaterial, SRGBColorSpace, InstancedMesh, Mesh, MeshPhysicalMaterial, Object3D, PerspectiveCamera,
   PlaneGeometry, Scene, ShadowMaterial, TorusGeometry,
 } from 'three';
-import { useBaked } from '../gl/bake.js';
-import { normalTex, studioEnv } from '../gl/real.js';
+import { useBaked, bakeEnv } from '../gl/bake.js';
+import { normalTex } from '../gl/real.js';
 import { Donut, Slide, rng } from './art.jsx';
 
 /* Studio photographs of the squad-room donuts, made once in three.js and
@@ -18,7 +18,7 @@ const SPRINKLES = ['#efe6d6', '#a8322f', '#5a1f1a', '#e9c49a'];
 function shoot(glaze, sprinkles, seed) {
   return (renderer) => {
     const scene = new Scene();
-    scene.environment = studioEnv(renderer, 0.04);
+    scene.environment = bakeEnv(renderer, 0.04);
     const camera = new PerspectiveCamera(32, 1, 0.1, 50);
     camera.position.set(0, 4.6, 3.1);
     camera.lookAt(0, 0.05, 0);
@@ -94,7 +94,7 @@ function shoot(glaze, sprinkles, seed) {
     floor.position.y = -tube * 0.82;
     floor.receiveShadow = true;
     scene.add(floor);
-    return { scene, camera, dispose: () => scene.environment.dispose() };
+    return { scene, camera }; // the studio env is shared; bake.js owns it
   };
 }
 
@@ -128,7 +128,7 @@ function slideLabel(n) {
 function shootSlide(seed) {
   return (renderer) => {
     const scene = new Scene();
-    scene.environment = studioEnv(renderer, 0.03);
+    scene.environment = bakeEnv(renderer, 0.03);
     const camera = new PerspectiveCamera(22, 3, 0.1, 50);
     camera.position.set(0, 5.6, 4.6);
     camera.lookAt(0, 0, 0.05);
@@ -170,7 +170,7 @@ function shootSlide(seed) {
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     scene.add(floor);
-    return { scene, camera, dispose: () => scene.environment.dispose() };
+    return { scene, camera }; // the studio env is shared; bake.js owns it
   };
 }
 

@@ -76,6 +76,35 @@ const LensShader = {
   `,
 };
 
+/* Can this device draw into half-float targets? Phones with older GPUs
+   often can't: the framebuffer is then incomplete and draws nothing. */
+export function floatRenderable(renderer) {
+  const ext = renderer.extensions;
+  return renderer.capabilities.isWebGL2
+    ? ext.has('EXT_color_buffer_float') || ext.has('EXT_color_buffer_half_float')
+    : ext.has('EXT_color_buffer_half_float') && ext.has('OES_texture_half_float');
+}
+
+/* A PMREMGenerator that also works there. three.js always bakes reflections
+   into half-float targets; on such a device every reflection (and the soft
+   light it gives) comes out black and the set renders far too dark. Its
+   targets get their GPU storage on first use, so retyping them to 8-bit as
+   they are made is enough. Bright parts of the room clip at 1, which only
+   softens the hottest highlights. */
+export function makePMREM(renderer) {
+  const pm = new PMREMGenerator(renderer);
+  if (!floatRenderable(renderer)) {
+    const alloc = pm._allocateTargets.bind(pm);
+    pm._allocateTargets = () => {
+      const t = alloc();
+      t.texture.type = UnsignedByteType;
+      if (pm._pingPongRenderTarget) pm._pingPongRenderTarget.texture.type = UnsignedByteType;
+      return t;
+    };
+  }
+  return pm;
+}
+
 /* Post chain for an opaque scene. Call setSize from the scene's resize and
    render(t) instead of renderer.render. */
 export function createPost(renderer, scene, camera, opts = {}) {
@@ -83,14 +112,10 @@ export function createPost(renderer, scene, camera, opts = {}) {
     bloom = 0.7, radius = 0.55, threshold = 1.1, ca = 0.0025, vignette = 0.4, grain = 0.05,
   } = opts;
   const lite = isLite();
-  // Half-float targets are only renderable with a colour-buffer-float
-  // extension. Without one the framebuffer is incomplete and the whole set
-  // comes out black, so fall back to 8-bit (and no MSAA, which needs WebGL2).
-  const ext = renderer.extensions;
+  // Without float colour buffers the HDR target would be incomplete and the
+  // whole set would come out black: fall back to 8-bit (no MSAA off WebGL2).
   const gl2 = renderer.capabilities.isWebGL2;
-  const floatOK = gl2
-    ? ext.has('EXT_color_buffer_float') || ext.has('EXT_color_buffer_half_float')
-    : ext.has('EXT_color_buffer_half_float') && ext.has('OES_texture_half_float');
+  const floatOK = floatRenderable(renderer);
   const rt = new WebGLRenderTarget(2, 2, {
     type: floatOK ? HalfFloatType : UnsignedByteType,
     samples: lite || !gl2 ? 0 : 4,
@@ -147,7 +172,7 @@ export function createPost(renderer, scene, camera, opts = {}) {
 
 /* ---------------------------------------------------------------- ENV */
 export function studioEnv(renderer, sigma = 0.04) {
-  const pm = new PMREMGenerator(renderer);
+  const pm = makePMREM(renderer);
   const room = new RoomEnvironment(renderer);
   const tex = pm.fromScene(room, sigma).texture;
   room.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });
@@ -158,7 +183,7 @@ export function studioEnv(renderer, sigma = 0.04) {
 /* Reflections from a hand-built light room (a few emissive panels in the
    dark): the cheapest way to get believable highlights in a given world. */
 export function envFrom(renderer, scene, sigma = 0.04) {
-  const pm = new PMREMGenerator(renderer);
+  const pm = makePMREM(renderer);
   const tex = pm.fromScene(scene, sigma).texture;
   scene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });
   pm.dispose();

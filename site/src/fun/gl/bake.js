@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ACESFilmicToneMapping, PCFSoftShadowMap, WebGLRenderer } from 'three';
-import { disposeScene } from './real.js';
+import { disposeScene, studioEnv } from './real.js';
 
 /* Studio shots for small repeated props (donuts, slides, a drop of blood).
    Six donuts on screen would be six WebGL contexts; instead one offscreen
@@ -22,6 +22,7 @@ function getRenderer() {
   if (renderer) return renderer;
   const canvas = document.createElement('canvas');
   renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, premultipliedAlpha: false, stencil: false, preserveDrawingBuffer: true });
+  renderer.debug.checkShaderErrors = !!import.meta.env?.DEV;
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
@@ -29,7 +30,19 @@ function getRenderer() {
   return renderer;
 }
 
+/* Every prop is shot in the same studio, so the room's reflections are
+   baked once per session instead of once per photo (that bake was most of
+   each photo's cost). Gone with the renderer. */
+const envs = new Map();
+export function bakeEnv(r, sigma) {
+  let e = envs.get(sigma);
+  if (!e) { e = studioEnv(r, sigma); envs.set(sigma, e); }
+  return e;
+}
+
 function release() {
+  envs.forEach((e) => e.dispose());
+  envs.clear();
   if (!renderer) return;
   renderer.dispose();
   renderer.forceContextLoss();

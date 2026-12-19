@@ -495,16 +495,6 @@ export default function ColdOpenGL({ progress, reduced = false, className = '' }
       camera.updateProjectionMatrix();
     };
 
-    // Link every shot's shaders now, while the set is still off screen or
-    // behind the opening, instead of on the frame each shot first cuts in.
-    // (frame() resets all of this state every time it runs.)
-    try {
-      [hero, splash.group, fruit.group, thread.group, exit.group, counter, bench].forEach((o) => { o.visible = true; });
-      scene.environment = dayEnv;
-      scene.fog = fogDay;
-      renderer.compile(scene, camera);
-    } catch { /* first render compiles instead */ }
-
     const keyAt = (x, y, z) => {
       key.target.position.set(x, y, z);
       key.position.set(x - 3, y + 7, z + 3.5);

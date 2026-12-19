@@ -1,10 +1,11 @@
 import {
   Scene, OrthographicCamera, Group, Mesh, SphereGeometry, CylinderGeometry, MeshPhysicalMaterial,
-  MeshStandardMaterial, DirectionalLight, AmbientLight, PMREMGenerator, Vector3, Quaternion, PlaneGeometry, ShadowMaterial,
+  MeshStandardMaterial, DirectionalLight, AmbientLight, Vector3, Quaternion, PlaneGeometry, ShadowMaterial,
   BufferAttribute, Color, CapsuleGeometry,
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { useGL } from '../gl/useGL.js';
+import { makePMREM } from '../gl/real.js';
 import { rng } from './art.jsx';
 
 /* The spatter wall in three.js: each stain is a domed, wet drop of blood
@@ -22,7 +23,7 @@ const UP = new Vector3(0, 1, 0);
 export default function Spatter3D({ stains, origin, progress, reduced }) {
   const canvasRef = useGL((renderer) => {
     const scene = new Scene();
-    const pmrem = new PMREMGenerator(renderer);
+    const pmrem = makePMREM(renderer);
     const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = env;
 

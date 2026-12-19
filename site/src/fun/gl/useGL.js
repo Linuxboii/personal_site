@@ -39,15 +39,50 @@ function goLite() {
   window.dispatchEvent(new Event('inc-lite'));
 }
 
-/* Shared frame-time sampler: whichever piece is running feeds it. */
-const samples = [];
+/* Shared frame-time sampler: whichever piece is running feeds it. It judges
+   every run of 90 drawn frames, not only the first: those are usually drawn
+   at rest behind the opening, and a phone that idles fine can still choke
+   once a heavy set scrolls in. One slow window (median over 22 ms) is
+   enough; a lone hitch can't trip it. */
+let samples = [];
 function sample(ms) {
-  if (liteChecked || document.hidden) return;
+  if (liteChecked || document.hidden || ms > 1000) return;
   samples.push(ms);
   if (samples.length < 90) return;
-  liteChecked = true;
-  samples.sort((a, b) => a - b);
-  if (samples[45] > 22) goLite();
+  const s = samples.sort((a, b) => a - b);
+  samples = [];
+  if (s[45] > 22) { liteChecked = true; goLite(); }
+}
+
+/* Compile before drawing. The first time anything (a scene, or a post pass's
+   full-screen quad) is rendered, its programs are compiled with
+   compileAsync, which with KHR_parallel_shader_compile happens off the main
+   thread; until they are all ready those renders are skipped and the frame
+   is marked __skipped. compile() covers hidden objects too, so a set that
+   cuts between shots never stalls on the cut. Without the extension this
+   costs one skipped frame and nothing else. */
+function gateRenders(renderer) {
+  const render = renderer.render.bind(renderer);
+  const warm = new WeakSet();
+  const pending = new Set();
+  const waiters = [];
+  const settle = (obj) => {
+    pending.delete(obj);
+    warm.add(obj);
+    if (!pending.size) waiters.splice(0).forEach((f) => f());
+  };
+  renderer.__whenWarm = (f) => { if (!pending.size) f(); else waiters.push(f); };
+  renderer.render = (scene, camera) => {
+    if (warm.has(scene)) return render(scene, camera);
+    renderer.__skipped = true;
+    if (pending.has(scene)) return undefined;
+    pending.add(scene);
+    let p;
+    try { p = renderer.compileAsync(scene, camera); } catch { p = null; }
+    if (p && p.then) p.then(() => settle(scene), () => settle(scene));
+    else settle(scene);
+    return undefined;
+  };
 }
 
 /* '150% 0px' → '300% 0px': the tear-down margin, twice the build margin. */
@@ -91,11 +126,19 @@ export function useGL(setup, deps = [], { maxDpr = 1.5, antialias = true, still 
 
     const draw = (now) => {
       const dt = Math.min(0.05, (now - last) / 1000);
-      if (last) sample(now - last);
+      if (last && drawn) sample(now - last);
       last = now;
+      renderer.__skipped = false;
       api.frame?.(still ? 2.5 : now / 1000, still ? 0 : dt);
+      // a frame whose shaders were still compiling drew nothing: keep the
+      // canvas hidden (the drawn fallback stays) until a whole one lands
+      if (renderer.__skipped) {
+        if (still) renderer.__whenWarm(() => { if (renderer && visible) once(); });
+        return;
+      }
       if (!drawn) {
         drawn = true;
+        canvas.style.visibility = '';
         host.dataset.gl = 'on';
       }
     };
@@ -138,6 +181,10 @@ export function useGL(setup, deps = [], { maxDpr = 1.5, antialias = true, still 
         return;
       }
       canvas.addEventListener('webglcontextlost', onLost);
+      // Reading back shader logs makes every first draw wait for the driver
+      // to finish compiling (seconds, on a phone). Keep that for dev only.
+      renderer.debug.checkShaderErrors = !!import.meta.env?.DEV;
+      canvas.style.visibility = 'hidden';
       renderer.setPixelRatio(dpr());
       renderer.toneMapping = ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1;
@@ -149,6 +196,7 @@ export function useGL(setup, deps = [], { maxDpr = 1.5, antialias = true, still 
         destroy();
         return;
       }
+      gateRenders(renderer);
       w = 0;
       h = 0;
       drawn = false;
